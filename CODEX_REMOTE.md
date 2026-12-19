@@ -23,7 +23,7 @@ returns the current QR code and pairing links. The same one-command installer
 is available from the Bridge package:
 
 ```powershell
-npx -y github:wen676628-cell/codex-mobile-remote install-plugin
+npx -y github:wen676628-cell/codex-mobile-plugin install-plugin
 ```
 
 ### Terminal
@@ -31,7 +31,7 @@ npx -y github:wen676628-cell/codex-mobile-remote install-plugin
 Run the pairing command from any terminal:
 
 ```powershell
-npx -y github:wen676628-cell/codex-mobile-remote pair --remote
+npx -y github:wen676628-cell/codex-mobile-plugin pair --remote
 ```
 
 The terminal and the local pairing dashboard print a QR code plus
@@ -42,7 +42,7 @@ Server Manually** and paste the link.
 
 - **Same Wi-Fi**: the default `--remote` mode binds the Bridge to `0.0.0.0` and
   lists every LAN IPv4 address.
-- **Different networks**: run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote --tunnel`
+- **Different networks**: run `npx -y github:wen676628-cell/codex-mobile-plugin pair --remote --tunnel`
   (requires `cloudflared`), or select Tunnel in the desktop plugin pairing flow.
 - **Alma Relay / permanent HTTPS**: configure `ALMA_RELAY_URL` or
   `BRIDGE_PUBLIC_URL` before starting pairing; the dashboard then shows the

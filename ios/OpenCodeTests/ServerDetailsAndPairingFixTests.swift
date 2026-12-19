@@ -274,13 +274,13 @@ struct ServerDetailsAndPairingFixTests {
   @Test func pairingErrorCopyMentionsDesktopAndCLIWithCurlyApostrophes() {
     #expect(invalidPairingCodeMessage.contains("That isn’t a Codex Mobile pairing code."))
     #expect(invalidPairingCodeMessage.contains("$codex-mobile-pair"))
-    #expect(invalidPairingCodeMessage.contains("codex-mobile-remote pair --remote"))
+    #expect(invalidPairingCodeMessage.contains("codex-mobile-plugin pair --remote"))
     #expect(!invalidPairingCodeMessage.contains("'"))
     #expect(!invalidPairingCodeMessage.contains("`"))
 
     #expect(loopbackPairingMessage.contains("only listens on localhost"))
     #expect(loopbackPairingMessage.contains("$codex-mobile-pair"))
-    #expect(loopbackPairingMessage.contains("codex-mobile-remote pair --remote"))
+    #expect(loopbackPairingMessage.contains("codex-mobile-plugin pair --remote"))
     #expect(!loopbackPairingMessage.contains("'"))
     #expect(!loopbackPairingMessage.contains("`"))
 

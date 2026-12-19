@@ -587,22 +587,22 @@ nonisolated enum ConnectionDoctorEngine {
         ? "Your computer is reachable on \(primary?.endpoint ?? "the network") — only the one-time QR code expired or was already used."
         : "Pairing codes are single-use and expire quickly."
       return make(.pairingCodeExpired, "Pairing code expired", note,
-        steps: ["Generate a fresh QR code in Codex desktop or run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote`.", "Scan the new code right away."],
-        command: "npx -y github:wen676628-cell/codex-mobile-remote pair --remote", action: .scanNewQR)
+        steps: ["Generate a fresh QR code in Codex desktop or run `npx -y github:wen676628-cell/codex-mobile-plugin pair --remote`.", "Scan the new code right away."],
+        command: "npx -y github:wen676628-cell/codex-mobile-plugin pair --remote", action: .scanNewQR)
     }
 
     if priorStatuses.contains(404) || probes.contains(where: { $0.http == .notFound }) {
       return make(.serverOutdated, "Codex Mobile Bridge needs an update",
         "A server answered on \(primary?.endpoint ?? "that port"), but it doesn’t support V2 pairing.",
         steps: ["Update the Codex Mobile plugin and Bridge, then scan a new QR code."],
-        command: "npx -y github:wen676628-cell/codex-mobile-remote install-plugin", action: .scanNewQR)
+        command: "npx -y github:wen676628-cell/codex-mobile-plugin install-plugin", action: .scanNewQR)
     }
 
     if !probes.isEmpty && probes.allSatisfy({ $0.route == ConnectionRoute.loopback.rawValue }) {
       return make(.loopbackAddress, "Computer is only listening locally",
         "The address is loopback (127.0.0.1), which another device can’t reach.",
-        steps: ["Run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote` on your computer to create a reachable link."],
-        command: "npx -y github:wen676628-cell/codex-mobile-remote pair --remote", action: .scanNewQR)
+        steps: ["Run `npx -y github:wen676628-cell/codex-mobile-plugin pair --remote` on your computer to create a reachable link."],
+        command: "npx -y github:wen676628-cell/codex-mobile-plugin pair --remote", action: .scanNewQR)
     }
 
     if let redir = probes.first(where: { $0.http == .redirected }) {
@@ -615,8 +615,8 @@ nonisolated enum ConnectionDoctorEngine {
     if let tls = probes.first(where: { $0.http == .tlsError }) {
       return make(.tlsUntrusted, "HTTPS certificate isn’t trusted",
         "iOS rejected the TLS certificate for \(tls.host).",
-        steps: ["Use a trusted HTTPS certificate (such as Tailscale HTTPS or Let’s Encrypt), or run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote`."],
-        command: "npx -y github:wen676628-cell/codex-mobile-remote pair --remote", action: .editServer)
+        steps: ["Use a trusted HTTPS certificate (such as Tailscale HTTPS or Let’s Encrypt), or run `npx -y github:wen676628-cell/codex-mobile-plugin pair --remote`."],
+        command: "npx -y github:wen676628-cell/codex-mobile-plugin pair --remote", action: .editServer)
     }
 
     if let ats = probes.first(where: { $0.http == .atsBlocked }) {
@@ -652,15 +652,15 @@ nonisolated enum ConnectionDoctorEngine {
     if device.isCellular && onlyLAN {
       return make(.cellularVsLAN, "Connected to cellular, not Wi-Fi",
         "This server only has a local Wi-Fi address (\(primary?.host ?? "LAN")), which isn’t reachable over 5G or LTE.",
-        steps: ["Join the same Wi-Fi network as your computer, or run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote` to connect from anywhere."],
-        command: "npx -y github:wen676628-cell/codex-mobile-remote pair --remote", action: .scanNewQR)
+        steps: ["Join the same Wi-Fi network as your computer, or run `npx -y github:wen676628-cell/codex-mobile-plugin pair --remote` to connect from anywhere."],
+        command: "npx -y github:wen676628-cell/codex-mobile-plugin pair --remote", action: .scanNewQR)
     }
 
     if device.isWiFi && onlyLAN, let lan = primary, device.isOnSameWiFiSubnet(lan.host) == false {
       return make(.differentWiFiSubnet, "Different Wi-Fi network than your computer",
         "This \(deviceName) is on \(device.wifiIPv4 ?? "another subnet"), while your computer is on \(lan.host) (such as Guest Wi-Fi).",
-        steps: ["Switch both devices to the same Wi-Fi network, or run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote`."],
-        command: "npx -y github:wen676628-cell/codex-mobile-remote pair --remote", action: .scanNewQR)
+        steps: ["Switch both devices to the same Wi-Fi network, or run `npx -y github:wen676628-cell/codex-mobile-plugin pair --remote`."],
+        command: "npx -y github:wen676628-cell/codex-mobile-plugin pair --remote", action: .scanNewQR)
     }
 
     if let mismatch = probes.first(where: { $0.hasTailnetDNSMismatch }) {
@@ -687,8 +687,8 @@ nonisolated enum ConnectionDoctorEngine {
     if let refused = probes.first(where: { $0.tcp == .refused }) {
       return make(.portNotListening, "Nothing is listening on port \(refused.port)",
         "Your computer (\(refused.host)) answered on the network, but refused port \(refused.port).",
-        steps: ["Make sure Codex Mobile Bridge is running on your computer, or run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote`."],
-        command: "npx -y github:wen676628-cell/codex-mobile-remote pair --remote", action: isPairing ? .scanNewQR : .retry)
+        steps: ["Make sure Codex Mobile Bridge is running on your computer, or run `npx -y github:wen676628-cell/codex-mobile-plugin pair --remote`."],
+        command: "npx -y github:wen676628-cell/codex-mobile-plugin pair --remote", action: isPairing ? .scanNewQR : .retry)
     }
 
     if let ok = probes.first(where: { $0.http == .ok }) {
@@ -722,15 +722,15 @@ nonisolated enum ConnectionDoctorEngine {
       }
       return make(.firewallOrAsleep, headline, explanation,
         steps: isLAN
-          ? ["Allow Codex Mobile in macOS System Settings → Network → Firewall.", "Make sure your computer is awake, or run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote`."]
-          : ["Make sure your computer is awake and running Codex Mobile Bridge, or run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote`."],
-        command: "npx -y github:wen676628-cell/codex-mobile-remote pair --remote", action: .retry)
+          ? ["Allow Codex Mobile in macOS System Settings → Network → Firewall.", "Make sure your computer is awake, or run `npx -y github:wen676628-cell/codex-mobile-plugin pair --remote`."]
+          : ["Make sure your computer is awake and running Codex Mobile Bridge, or run `npx -y github:wen676628-cell/codex-mobile-plugin pair --remote`."],
+        command: "npx -y github:wen676628-cell/codex-mobile-plugin pair --remote", action: .retry)
     }
 
     return make(.unknown, "Couldn’t reach \(primary?.host ?? "the server")",
       input.errorMessage,
-      steps: ["Make sure Codex Mobile Bridge is running on your computer, or run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote`."],
-      command: "npx -y github:wen676628-cell/codex-mobile-remote pair --remote", action: .retry)
+      steps: ["Make sure Codex Mobile Bridge is running on your computer, or run `npx -y github:wen676628-cell/codex-mobile-plugin pair --remote`."],
+      command: "npx -y github:wen676628-cell/codex-mobile-plugin pair --remote", action: .retry)
   }
 
   private static func buildChecks(

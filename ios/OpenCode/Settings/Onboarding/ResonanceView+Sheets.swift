@@ -336,7 +336,7 @@ struct ResonanceManualSheet: View {
     settings.foregroundColor = palette.fg2
     text.append(settings)
     text.append(AttributedString(", or run in a terminal "))
-    var command = AttributedString("npx -y github:wen676628-cell/codex-mobile-remote pair --remote")
+    var command = AttributedString("npx -y github:wen676628-cell/codex-mobile-plugin pair --remote")
     command.font = .system(size: hintCodeSize, design: .monospaced)
     command.foregroundColor = palette.fg2
     text.append(command)

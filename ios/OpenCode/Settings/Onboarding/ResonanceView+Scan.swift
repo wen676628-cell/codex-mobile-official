@@ -243,7 +243,7 @@ struct ResonanceScanPage: View {
       return AttributedString("Allow camera access in Settings to scan a pairing code, or paste the link instead.")
     }
     var text = AttributedString("Copy the link that ")
-    var command = AttributedString("npx -y github:wen676628-cell/codex-mobile-remote pair --remote")
+    var command = AttributedString("npx -y github:wen676628-cell/codex-mobile-plugin pair --remote")
     command.inlinePresentationIntent = .code
     text.append(command)
     text.append(AttributedString(" prints on your computer, then paste it here."))

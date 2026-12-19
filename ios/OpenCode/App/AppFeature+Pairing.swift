@@ -277,5 +277,5 @@ extension AppFeature.State {
   }
 }
 
-let invalidPairingCodeMessage = "That isn’t a Codex Mobile pairing code. In Codex desktop enter $codex-mobile-pair, or run npx -y github:wen676628-cell/codex-mobile-remote pair --remote, then scan the QR code or paste the link."
-let loopbackPairingMessage = "That server only listens on localhost, so this \(ThisDevice.casualName) can’t reach it. In Codex desktop enter $codex-mobile-pair, or run npx -y github:wen676628-cell/codex-mobile-remote pair --remote to connect from another network."
+let invalidPairingCodeMessage = "That isn’t a Codex Mobile pairing code. In Codex desktop enter $codex-mobile-pair, or run npx -y github:wen676628-cell/codex-mobile-plugin pair --remote, then scan the QR code or paste the link."
+let loopbackPairingMessage = "That server only listens on localhost, so this \(ThisDevice.casualName) can’t reach it. In Codex desktop enter $codex-mobile-pair, or run npx -y github:wen676628-cell/codex-mobile-plugin pair --remote to connect from another network."
