@@ -19,15 +19,15 @@
     <string name="settings_whatsnew_action_open_page">Open %1$s</string>
     <string name="settings_whatsnew_page_servers">Servers</string>
     <string name="settings_resonance_clipboard_empty">Your clipboard is empty</string>
-    <string name="settings_resonance_link_problem">Enter a full pairing link from Settings → Pairing or opencode pair --remote.</string>
-    <string name="settings_resonance_title">Pair with your computer</string>
-    <string name="settings_resonance_mode_label">Where OpenCode runs</string>
-    <string name="settings_resonance_mode_desktop">Desktop</string>
-    <string name="settings_resonance_mode_cli">CLI</string>
-    <string name="settings_resonance_desktop_step_open">Open **OpenCode** on your computer</string>
-    <string name="settings_resonance_desktop_step_settings">Go to **Settings → Pairing**</string>
-    <string name="settings_resonance_desktop_step_pair">Click **Pair device**</string>
-    <string name="settings_resonance_cli_step_run">Run in your terminal</string>
+    <string name="settings_resonance_link_problem">Enter the full codexremote://pair link printed by Codex Bridge.</string>
+    <string name="settings_resonance_title">Connect to Codex Bridge</string>
+    <string name="settings_resonance_mode_label">Connection</string>
+    <string name="settings_resonance_mode_desktop">Same Wi-Fi</string>
+    <string name="settings_resonance_mode_cli">Any network</string>
+    <string name="settings_resonance_desktop_step_open">Open a terminal in the **codex-mobile-remote** folder and run `npm install` once</string>
+    <string name="settings_resonance_desktop_step_settings">Start the LAN bridge</string>
+    <string name="settings_resonance_desktop_step_pair">Scan the QR code it prints</string>
+    <string name="settings_resonance_cli_step_run">Install cloudflared, then run in that folder</string>
     <string name="settings_resonance_cli_step_scan">Scan the QR code it prints</string>
     <string name="settings_resonance_step">%1$d, %2$s</string>
     <string name="settings_resonance_copy_command">Copy %1$s</string>
@@ -38,15 +38,15 @@
     <string name="settings_resonance_no_camera_title">No Camera Available</string>
     <string name="settings_resonance_camera_off_title">Camera Access Is Off</string>
     <string name="settings_resonance_camera_off_message">Allow camera access in Settings to scan a pairing code, or paste the link instead.</string>
-    <string name="settings_resonance_no_camera_message">Copy the link that `opencode pair --remote` prints on your computer, then paste it here.</string>
+    <string name="settings_resonance_no_camera_message">Copy the codexremote://pair link that Codex Bridge prints on your computer, then paste it here.</string>
     <string name="settings_resonance_pairing">Pairing…</string>
     <string name="settings_resonance_connected">Connected to\n%1$s</string>
     <string name="settings_resonance_failure_title">Couldn’t Pair</string>
     <string name="settings_resonance_copy_error_report">Copy Error Report</string>
     <string name="settings_resonance_add_server">Add Server</string>
     <string name="settings_resonance_link_header">Pairing link</string>
-    <string name="settings_resonance_link_placeholder" translatable="false">https://…/auth/connect/…</string>
-    <string name="settings_resonance_link_hint">Copy from **Settings → Pairing** on Desktop, or run `opencode pair --remote`.</string>
+    <string name="settings_resonance_link_placeholder" translatable="false">codexremote://pair?v=1&amp;…</string>
+    <string name="settings_resonance_link_hint">Paste the link printed by **Codex Bridge**, or enter its address, username `opencode` and the Bridge token.</string>
     <string name="settings_resonance_name_header">Server name (optional)</string>
     <string name="settings_resonance_name_label">Server name</string>
     <string name="settings_resonance_paste">Paste</string>
@@ -56,7 +56,7 @@
     <string name="settings_resonance_password_header">Password</string>
     <string name="settings_resonance_hide_password">Hide Password</string>
     <string name="settings_resonance_show_password">Show Password</string>
-    <string name="settings_resonance_password_hint">To see it, run `opencode service get password` on the server’s computer.</string>
+    <string name="settings_resonance_password_hint">For a Codex Bridge, use the Bridge token as the password; the username is `opencode`.</string>
     <string name="settings_resonance_address_problem">Enter a valid HTTP or HTTPS server address.</string>
     <string name="settings_resonance_no_link_prompt">No pairing link?</string>
     <string name="settings_resonance_enter_address">Enter a Server Address</string>
