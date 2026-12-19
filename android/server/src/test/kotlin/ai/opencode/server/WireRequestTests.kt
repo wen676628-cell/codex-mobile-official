@@ -376,11 +376,11 @@ class WireRequestTests {
     }
 
     @Test
-    fun serverEndpointReplacesPathQueryAndFragment() {
+    fun serverEndpointKeepsPathPrefixAndReplacesQueryAndFragment() {
         val server = OpenCodeServer(url = "  https://host.example:4096/base?token=x#part \n", username = "u", password = "p")
-        assertEquals("https://host.example:4096/api/event", server.endpoint("/api/event")?.toString())
+        assertEquals("https://host.example:4096/base/api/event", server.endpoint("/api/event")?.toString())
         assertEquals(
-            "https://host.example:4096/api/model?directory=/a%20b",
+            "https://host.example:4096/base/api/model?directory=/a%20b",
             server.endpoint("/api/model", listOf("directory" to "/a b"))?.toString(),
         )
         assertEquals("Basic " + Base64.getEncoder().encodeToString("u:p".toByteArray()), server.basicAuthorization)
