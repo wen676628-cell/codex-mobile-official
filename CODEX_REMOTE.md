@@ -8,7 +8,7 @@ grouping, approval dock, composer, media and navigation behaviour.
 
 ## Pair a computer
 
-On the computer, use a checkout of `codex-mobile-remote`:
+On the computer, open a terminal in `codex-mobile-remote`:
 
 ```powershell
 npm install
@@ -30,7 +30,7 @@ Then scan the QR code printed by the Bridge, or paste its
 - `codexremote://pair?direct=…&token=…` and
   `codexremote://pair?relay=…&token=…` decode to the existing OpenCode server
   connection model.
-- HTTP(S) base paths are preserved, which lets the official client use a relay
+- HTTP(S) base paths are retained, which lets the official client use a relay
   route such as `/c/<bridge-token>`.
 - Default onboarding copy explains how to start the Bridge, including the
   same-Wi-Fi and any-network paths.
