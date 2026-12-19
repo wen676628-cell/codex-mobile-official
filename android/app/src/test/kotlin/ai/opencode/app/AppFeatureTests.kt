@@ -700,7 +700,7 @@ class AppFeatureTests {
         )
         assertEquals("Pair with 100.64.0.3:4096?", freshMultiPending.title)
         assertEquals(
-            "OpenCode will try 100.64.0.3:4096, 192.168.1.10:4096, and box.local:4096 and switch to the first that answers.",
+            "Codex Mobile will try 100.64.0.3:4096, 192.168.1.10:4096, and box.local:4096 and switch to the first that answers.",
             freshMultiPending.message,
         )
 
@@ -715,7 +715,7 @@ class AppFeatureTests {
         val dualSchemePending = AppFeature.PendingPairing(id = id(101), link = dualSchemeLink.normalizedForRedemption)
         assertEquals(listOf("box.example.com"), dualSchemePending.hosts)
         assertEquals("Pair with box.example.com?", dualSchemePending.title)
-        assertEquals("OpenCode will try box.example.com and switch to the first address that answers.", dualSchemePending.message)
+        assertEquals("Codex Mobile will try box.example.com and switch to the first address that answers.", dualSchemePending.message)
 
         // 1. Tapping a pairing link in a transcript stages confirmation without redeeming or leaving Home.
         store.send(AppFeature.Action.Home(HomeFeature.Action.detail(SessionFeature.Action.LinkTapped(tailnetPairing)))) {
@@ -745,7 +745,7 @@ class AppFeatureTests {
         val expectedMultiPending = AppFeature.PendingPairing(id = id(1), link = expectedMultiLink, replacedServerNames = listOf("Box Tailnet", "Box LAN"))
         assertEquals("Pair with 100.64.0.3:4096?", expectedMultiPending.title)
         assertEquals(
-            "OpenCode will try 100.64.0.3:4096 and 192.168.1.10:4096 and switch to the first that answers. Saved credentials for Box Tailnet, Box LAN may be replaced.",
+            "Codex Mobile will try 100.64.0.3:4096 and 192.168.1.10:4096 and switch to the first that answers. Saved credentials for Box Tailnet, Box LAN may be replaced.",
             expectedMultiPending.message,
         )
         store.send(AppFeature.Action.PairingURLOpened(multiOriginPairing)) { it.copy(pendingPairing = expectedMultiPending) }
