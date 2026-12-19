@@ -382,7 +382,7 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
     }
     link.path = ""
     link.query = nil
-    guard let address = link.string.flatMap(normalizedOrigin) else { return nil }
+    guard let address = link.string.flatMap({ normalizedOrigin($0) }) else { return nil }
     return Self(origin: address, code: String(parts[3]))
   }
 
