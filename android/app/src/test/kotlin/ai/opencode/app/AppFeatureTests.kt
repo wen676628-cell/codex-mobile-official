@@ -622,7 +622,7 @@ class AppFeatureTests {
         store.send(AppFeature.Action.ConnectButtonTapped) { it.copy(serverURL = "") }
         store.receiveCase<AppFeature.Action.PairingCodeScanned> { it.copy(isEditingServer = false) }
         assertEquals(AppFeature.FailureContext.Phase.Pair, store.state.errorPhase)
-        assertEquals(true, store.state.errorMessage?.contains("That isn’t a Codex Bridge pairing link."))
+        assertEquals(true, store.state.errorMessage?.contains("That isn’t a Codex Mobile pairing link."))
         assertEquals(false, store.state.errorMessage?.contains("synthetic-pw"))
         assertTrue(savedServers.isEmpty())
         effects.skipInFlightEffects()
@@ -837,7 +837,7 @@ class AppFeatureTests {
 
         // Transcript and in-app browser taps on malformed pairing links also preserve Home and active call/dictation.
         val brokenTap = "https://opencode.abc123.opentunnel.xyz/auth/connect/bad!code"
-        val expectedInvalidMessage = "That isn’t a Codex Mobile pairing link. In Codex desktop enter `\$codex-mobile-pair`, or in a terminal run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote`, then scan the QR code or paste the codexremote:// link it prints."
+        val expectedInvalidMessage = "That isn’t a Codex Mobile pairing link. In Codex desktop enter \$codex-mobile-pair, or in a terminal run npx -y github:wen676628-cell/codex-mobile-remote pair --remote, then scan the QR code or paste the codexremote:// link it prints."
         store.send(AppFeature.Action.Home(HomeFeature.Action.detail(SessionFeature.Action.LinkTapped(brokenTap)))) {
             it.copy(pairingError = expectedInvalidMessage)
         }
