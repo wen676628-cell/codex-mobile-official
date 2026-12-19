@@ -48,6 +48,15 @@
                 <data android:host="pair" />
                 <data android:host="connect" />
             </intent-filter>
+            <!-- Codex Bridge pairing: codexremote://pair?direct=…&token=… or ?relay=… -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="codexremote" />
+                <data android:host="pair" />
+                <data android:host="connect" />
+            </intent-filter>
             <!-- https://opencode.ai/pair#… (App Link; iOS universal link). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
