@@ -348,8 +348,8 @@ struct ResonanceSegmentedControl: View {
       .offset(y: 6)
 
       HStack(spacing: 0) {
-        half(.desktop, "Desktop")
-        half(.cli, "CLI")
+        half(.desktop, "Wi-Fi")
+        half(.cli, "Internet")
       }
       .padding(.leading, 2)
     }
@@ -358,7 +358,7 @@ struct ResonanceSegmentedControl: View {
     // Two choices in one group, the chosen one selected: VoiceOver reads it as
     // a segmented control would, with each half's frame its own.
     .accessibilityElement(children: .contain)
-    .accessibilityLabel("Where OpenCode runs")
+    .accessibilityLabel("Connection")
   }
 
   private func half(_ mode: ResonanceFeature.Mode, _ title: String) -> some View {

@@ -307,14 +307,16 @@ nonisolated struct OpenCodeServer: Equatable, Codable, Sendable, Identifiable {
     password.range(of: #"^[0-9]{10,}\.[A-Za-z0-9_-]{20,}$"#, options: .regularExpression) != nil
   }
 
-  /// `path` on this server, replacing any query or fragment in the saved
-  /// address. Nil unless the trimmed address is HTTP(S) with a host.
+  /// `path` under the saved address's path prefix, replacing any query or
+  /// fragment. Nil unless the trimmed address is HTTP(S) with a host.
   func endpoint(path: String, query: [URLQueryItem] = []) -> URL? {
     guard var components = URLComponents(string: url.trimmingCharacters(in: .whitespacesAndNewlines)),
           ["http", "https"].contains(components.scheme?.lowercased() ?? ""),
           components.host?.isEmpty == false
     else { return nil }
-    components.path = path
+    let basePath = components.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+    let endpointPath = path.hasPrefix("/") ? path : "/" + path
+    components.path = basePath.isEmpty ? endpointPath : "/" + basePath + endpointPath
     components.queryItems = query.isEmpty ? nil : query
     components.fragment = nil
     return components.url

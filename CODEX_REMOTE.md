@@ -36,6 +36,9 @@ Then scan the QR code printed by the Bridge, or paste its
   same-Wi-Fi and any-network paths.
 - The Android package is `dev.ayan.codexmobile`, the name is Codex Mobile, and
   the launcher/splash icon is the cloud-terminal mark supplied for this fork.
+- The iOS source accepts the same `codexremote://pair` links, preserves relay
+  base paths, exposes `codexremote` as a URL scheme and uses the Codex Mobile
+  display name and onboarding copy. iOS archives require macOS/Xcode.
 
 The upstream MIT license and source attribution remain in `LICENSE` and the
 repository history. Original OpenCode pairing links and servers continue to

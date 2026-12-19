@@ -50,4 +50,24 @@ struct PairingLinkNameTests {
     let renamed = OpenCodeServer(url: paired.url, username: "opencode", password: "1780000000.old", name: "Desk")
     #expect(paired.keepingLocalSettings(of: [renamed]).name == "Desk")
   }
+
+  @Test
+  func codexRemoteLinksDecodeDirectAndRelayBridges() throws {
+    let token = "Ab3_x-9QAb3_x-9Q"
+    let direct = try #require(
+      OpenCodePairingLink.decode(
+        "codexremote://pair?v=1&direct=http%3A%2F%2F192.168.1.10%3A8787&token=\(token)&name=Office%20PC"
+      )
+    )
+    #expect(direct == OpenCodePairingLink(origin: "http://192.168.1.10:8787", code: token, name: "Office PC"))
+
+    let relay = try #require(
+      OpenCodePairingLink.decode("codexremote://pair?v=1&relay=https%3A%2F%2Frelay.example&token=\(token)")
+    )
+    #expect(relay == OpenCodePairingLink(origin: "https://relay.example/c/\(token)", code: token))
+    #expect(OpenCodePairingLink.decode(try #require(relay.deepLinkURL).absoluteString) == relay)
+    #expect(OpenCodePairingLink.shouldHandleOpenURL(URL(string: "codexremote://pair?direct=http://box:8787&token=\(token)")!))
+    #expect(OpenCodePairingLink.decode("codexremote://pair?direct=http://box:8787") == nil)
+    #expect(OpenCodePairingLink.decode("codexremote://pair?token=\(token)") == nil)
+  }
 }

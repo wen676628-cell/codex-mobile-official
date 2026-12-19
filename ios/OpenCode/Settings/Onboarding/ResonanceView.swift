@@ -168,7 +168,7 @@ struct ResonanceView: View {
         onMode: { store.send(.resonance(.modeTapped($0))) },
         onScan: { store.send(.resonance(.scanTapped)) },
         onAddManually: { store.send(.resonance(.addManuallyTapped)) },
-        onCopyCommand: { store.send(.copyTextTapped("opencode pair --remote")) },
+        onCopyCommand: { store.send(.copyTextTapped($0)) },
         onDismiss: { store.send(.resonance(.dismissTapped)) }
       )
     case .scan:
@@ -276,7 +276,7 @@ private struct ResonanceOnboardingPage: View {
   let onMode: (ResonanceFeature.Mode) -> Void
   let onScan: () -> Void
   let onAddManually: () -> Void
-  let onCopyCommand: () -> Void
+  let onCopyCommand: (String) -> Void
   let onDismiss: () -> Void
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -342,7 +342,7 @@ private struct ResonanceOnboardingPage: View {
   }
 
   private var title: some View {
-    Text("Pair with your computer")
+    Text("Connect to Codex Bridge")
       .resonanceText(.title)
       .foregroundStyle(palette.fg)
       .multilineTextAlignment(.center)
@@ -377,16 +377,16 @@ private struct ResonanceOnboardingPage: View {
 
   private func desktopSteps(shown: Bool) -> some View {
     VStack(alignment: .leading, spacing: Self.rowGap) {
-      step(1, "Open **OpenCode** on your computer")
-      step(2, "Go to **Settings → Pairing**")
-      step(3, "Click **Pair device**")
+      step(1, "Open the **codex-mobile-remote** folder and run `npm install` once")
+      step(2, "Start the LAN bridge", command: "npm run dev:bridge:lan")
+      step(3, "Scan the QR code it prints")
     }
     .modifier(StepsPose(hidden: !shown, x: -18, reduceMotion: reduceMotion))
   }
 
   private func cliSteps(shown: Bool) -> some View {
     VStack(alignment: .leading, spacing: Self.rowGap - 4) {
-      step(1, "Run in your terminal", command: "opencode pair --remote")
+      step(1, "Install cloudflared, then run", command: "npm run dev:bridge:tunnel")
       step(2, "Scan the QR code it prints")
     }
     .modifier(StepsPose(hidden: !shown, x: 18, reduceMotion: reduceMotion))
@@ -413,7 +413,7 @@ private struct ResonanceOnboardingPage: View {
           .accessibilityLabel("\(number), \(String(text.characters))")
         if let command {
           // The design's 8 pt margin under the row's baseline-grown line (1.33 pt), less the 4 pt of target above the well.
-          ResonanceCommandButton(command: command, palette: palette, onCopy: onCopyCommand)
+          ResonanceCommandButton(command: command, palette: palette, onCopy: { onCopyCommand(command) })
             .padding(.top, 5.33)
         }
       }
