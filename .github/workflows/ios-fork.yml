@@ -1,0 +1,84 @@
+name: iOS fork build
+
+on:
+  push:
+    branches: [ios-build]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-fork-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          xcrun swift --version
+          xcodebuild -showsdks
+
+      - name: Materialize Xcode project
+        working-directory: ios
+        run: |
+          scripts/ensure-project.sh
+          ls -d OpenCode.xcodeproj
+
+      - name: Resolve Swift packages
+        working-directory: ios
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -project OpenCode.xcodeproj \
+            -scheme OpenCode
+
+      - name: Build for iOS Simulator
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project OpenCode.xcodeproj \
+            -scheme OpenCode \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build-simulator \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Build unsigned iOS app
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project OpenCode.xcodeproj \
+            -scheme OpenCode \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build-device \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package unsigned IPA and simulator app
+        working-directory: ios
+        run: |
+          mkdir -p out/Payload
+          cp -R build-device/Build/Products/Release-iphoneos/OpenCode.app out/Payload/
+          (cd out && zip -qry CodexMobile-unsigned.ipa Payload)
+          ditto -c -k --keepParent build-simulator/Build/Products/Debug-iphonesimulator/OpenCode.app out/CodexMobile-Simulator.zip
+          shasum -a 256 out/CodexMobile-unsigned.ipa out/CodexMobile-Simulator.zip | tee out/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codex-mobile-ios
+          path: |
+            ios/out/CodexMobile-unsigned.ipa
+            ios/out/CodexMobile-Simulator.zip
+            ios/out/SHA256SUMS.txt
+          retention-days: 30
