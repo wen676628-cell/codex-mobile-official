@@ -236,7 +236,7 @@ private fun PairingViewfinder(modifier: Modifier = Modifier) {
         ) {
             Text(stringResource(R.string.settings_pairing_point_camera), style = OpenCodeTextStyles.headline, color = OpenCodeTheme.colors.text, textAlign = TextAlign.Center)
             val command = "npx -y github:wen676628-cell/codex-mobile-remote pair --remote"
-            val hint = stringResource(R.string.settings_pairing_computer_hint_v2, command)
+            val hint = stringResource(R.string.settings_pairing_computer_hint, command)
             val commandStart = hint.indexOf(command)
             Text(
                 buildAnnotatedString {

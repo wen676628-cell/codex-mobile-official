@@ -328,5 +328,5 @@
     <string name="settings_pairing_nothing_to_paste_message">Your clipboard doesn’t have a pairing link. Copy the codexremote://pair link that Codex Bridge prints, then try again.</string>
     <string name="settings_pairing_point_camera">Point your camera at the QR code</string>
     <string name="settings_pairing_paste_link">Paste Pairing Link</string>
-    <string name="settings_pairing_computer_hint_v2">In Codex desktop enter `$codex-mobile-pair`; or run %1$s in a terminal, then scan the QR code it prints.</string>
+    <string name="settings_pairing_computer_hint">In Codex desktop enter `$codex-mobile-pair`; or run %1$s in a terminal, then scan the QR code it prints.</string>
 </resources>

@@ -400,7 +400,7 @@ private fun ResonanceOnboardingWords(
     onCopy: (String) -> Unit,
 ) {
     Text(
-        stringResource(R.string.settings_resonance_title_v2),
+        stringResource(R.string.settings_resonance_title),
         style = ResonanceText.title,
         color = palette.fg,
         textAlign = TextAlign.Center,
@@ -428,8 +428,8 @@ private fun ResonanceModePicker(
     val label = stringResource(R.string.settings_resonance_mode_label)
     val edge = if (palette.canvas.luminanceIsDark()) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.08f)
     val options = listOf(
-        ResonanceFeature.Mode.desktop to stringResource(R.string.settings_resonance_mode_desktop_v2),
-        ResonanceFeature.Mode.cli to stringResource(R.string.settings_resonance_mode_terminal_v2),
+        ResonanceFeature.Mode.desktop to stringResource(R.string.settings_resonance_mode_desktop),
+        ResonanceFeature.Mode.cli to stringResource(R.string.settings_resonance_mode_cli),
     )
     Layout(
         modifier = Modifier.semantics { contentDescription = label }.selectableGroup(),
@@ -517,7 +517,7 @@ private fun ResonanceSteps(
                 .then(if (desktopShown) Modifier else Modifier.clearAndSetSemantics {}),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ResonanceStep(1, stringResource(R.string.settings_resonance_desktop_step_install), palette) {
+            ResonanceStep(1, stringResource(R.string.settings_resonance_desktop_step_open), palette) {
                 ResonanceCommandButton(
                     command = PLUGIN_INSTALL_COMMAND,
                     palette = palette,
@@ -527,7 +527,7 @@ private fun ResonanceSteps(
                     modifier = Modifier.padding(top = 5.dp),
                 )
             }
-            ResonanceStep(2, stringResource(R.string.settings_resonance_desktop_step_pair_v2), palette)
+            ResonanceStep(2, stringResource(R.string.settings_resonance_desktop_step_pair), palette)
         }
         Column(
             Modifier
@@ -538,7 +538,7 @@ private fun ResonanceSteps(
                 .then(if (!desktopShown) Modifier else Modifier.clearAndSetSemantics {}),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            ResonanceStep(1, stringResource(R.string.settings_resonance_terminal_step_run), palette) {
+            ResonanceStep(1, stringResource(R.string.settings_resonance_cli_step_run), palette) {
                 ResonanceCommandButton(
                     command = TERMINAL_PAIR_COMMAND,
                     palette = palette,
@@ -548,7 +548,7 @@ private fun ResonanceSteps(
                     modifier = Modifier.padding(top = 5.dp),
                 )
             }
-            ResonanceStep(2, stringResource(R.string.settings_resonance_terminal_step_scan), palette)
+            ResonanceStep(2, stringResource(R.string.settings_resonance_cli_step_scan), palette)
         }
     }
 }

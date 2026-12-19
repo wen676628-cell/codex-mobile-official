@@ -313,5 +313,5 @@
     <string name="settings_pairing_nothing_to_paste_message">剪贴板中没有配对链接。复制 Codex Bridge 输出的 codexremote://pair 链接，然后再试一次。</string>
     <string name="settings_pairing_point_camera">将相机对准二维码</string>
     <string name="settings_pairing_paste_link">粘贴配对链接</string>
-    <string name="settings_pairing_computer_hint_v2">在 Codex 桌面端输入 `$codex-mobile-pair`，或在终端运行 %1$s，然后扫描它输出的二维码。</string>
+    <string name="settings_pairing_computer_hint">在 Codex 桌面端输入 `$codex-mobile-pair`，或在终端运行 %1$s，然后扫描它输出的二维码。</string>
 </resources>
