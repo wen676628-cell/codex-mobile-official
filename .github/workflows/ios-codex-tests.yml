@@ -1,0 +1,40 @@
+name: iOS Codex tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-codex-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  targeted-tests:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Materialize Xcode project
+        working-directory: ios
+        run: |
+          scripts/ensure-project.sh
+          ls -d OpenCode.xcodeproj
+
+      - name: Run Codex pairing and endpoint tests
+        working-directory: ios
+        run: |
+          xcodebuild test \
+            -project OpenCode.xcodeproj \
+            -scheme OpenCode \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
+            -derivedDataPath build-tests \
+            -skipMacroValidation \
+            -skipPackagePluginValidation \
+            -parallel-testing-enabled NO \
+            -only-testing:OpenCodeTests/PairingLinkNameTests \
+            -only-testing:OpenCodeTests/WireRequestTests
