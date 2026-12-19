@@ -168,6 +168,31 @@ class AppFeatureTests {
     }
 
     @Test
+    fun codexRemotePairingLinksDecodeDirectAndRelayBridges() {
+        val token = "Ab3_x-9QAb3_x-9Q"
+        val direct = OpenCodePairingLink.decode(
+            "codexremote://pair?v=1&direct=http%3A%2F%2F192.168.1.10%3A8787&token=$token&name=Office%20PC",
+        )
+        assertEquals(
+            OpenCodePairingLink(origin = "http://192.168.1.10:8787", code = token, name = "Office PC"),
+            direct,
+        )
+
+        val relay = OpenCodePairingLink.decode(
+            "codexremote://pair?v=1&relay=https%3A%2F%2Frelay.example&token=$token",
+        )
+        assertEquals(
+            OpenCodePairingLink(origin = "https://relay.example/c/$token", code = token),
+            relay,
+        )
+        assertEquals(relay, OpenCodePairingLink.decode(relay!!.deepLinkURL))
+        assertTrue(OpenCodePairingLink.shouldHandleOpenURL("codexremote://pair?direct=http://box:8787&token=$token"))
+        assertNull(OpenCodePairingLink.decode("codexremote://pair?direct=http://box:8787"))
+        assertNull(OpenCodePairingLink.decode("codexremote://pair?token=$token"))
+        assertNull(OpenCodePairingLink.decode("codexremote://pair?direct=http://box:8787&token=$token&password=x"))
+    }
+
+    @Test
     fun rejectsCredentialBearingOrMalformedPairingLinksButStillInterceptsEndpoint() {
         for (link in listOf(
             "opencode-ios://connect?url=https://mini-trial.taila8e7c7.ts.net:4196&username=opencode&password=synthetic-pw",

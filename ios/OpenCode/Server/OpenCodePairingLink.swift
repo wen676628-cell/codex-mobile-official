@@ -1,8 +1,8 @@
 import Foundation
 
 nonisolated struct OpenCodePairingLink: Equatable, Sendable {
-  /// Scheme, host and port only; the server API lives at its root. The
-  /// first listed address.
+  /// The first server base address. Codex Relay links may include a base path
+  /// such as `/c/<token>`; standard OpenCode links remain root-only.
   var origin: String
   var code: String
   /// The other addresses a QR payload listed, redeemed concurrently with `origin`.
@@ -21,6 +21,17 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
   /// triggering a Safari or Messages webpage preview (`GET /auth/connect/<code>`).
   var deepLinkURL: URL? {
     var components = URLComponents()
+    if candidateOrigins.contains(where: { origin in
+      let path = URLComponents(string: origin)?.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")) ?? ""
+      return !path.isEmpty
+    }) {
+      components.scheme = "codexremote"
+      components.host = "pair"
+      components.queryItems = [URLQueryItem(name: "v", value: "1"), URLQueryItem(name: "token", value: code)]
+        + candidateOrigins.map { URLQueryItem(name: "direct", value: $0) }
+        + (name.map { [URLQueryItem(name: "name", value: $0)] } ?? [])
+      return components.url
+    }
     components.scheme = "opencode-ios"
     components.host = "pair"
     components.queryItems = [URLQueryItem(name: "code", value: code)]
@@ -49,7 +60,8 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
           let host = components.host?.lowercased(), !host.isEmpty
     else { return origin.lowercased() }
     let effectivePort = components.port ?? (scheme == "https" ? 443 : 80)
-    return "\(scheme)://\(host):\(effectivePort)"
+    let path = components.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+    return "\(scheme)://\(host):\(effectivePort)" + (path.isEmpty ? "" : "/" + path)
   }
 
   /// A copy whose candidate origins are restricted to `redeemOrigins`, so the
@@ -142,7 +154,7 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
   static func isPairingScheme(_ text: String) -> Bool {
     guard let components = URLComponents(string: text.trimmingCharacters(in: .whitespacesAndNewlines)),
           let scheme = components.scheme?.lowercased(),
-          scheme == "opencode" || scheme == "opencode-ios",
+          scheme == "opencode" || scheme == "opencode-ios" || scheme == "codexremote",
           let host = components.host?.lowercased()
     else { return false }
     return host == "pair" || host == "connect"
@@ -203,6 +215,9 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
           link.user == nil, link.password == nil, link.port == nil, link.fragment == nil,
           let queryItems = link.queryItems, !queryItems.isEmpty
     else { return nil }
+    if link.scheme?.lowercased() == "codexremote" {
+      return decodeCodexRemoteLink(link, queryItems)
+    }
     let pathCode: String?
     if link.path.isEmpty || link.path == "/" {
       pathCode = nil
@@ -245,6 +260,53 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
     return validatedLink(code: code, rawURLs: rawURLs, name: name)
   }
 
+  /// `codexremote://pair?direct=<bridge>&token=<token>` and its relay equivalent.
+  private static func decodeCodexRemoteLink(_ link: URLComponents, _ queryItems: [URLQueryItem]) -> Self? {
+    guard let host = link.host?.lowercased(), host == "pair" || host == "connect",
+          link.path.isEmpty || link.path == "/"
+    else { return nil }
+    var token: String?
+    var name: String?
+    var rawURLs: [String] = []
+    var relayRoots: [String] = []
+    for item in queryItems {
+      let value = item.value?.trimmingCharacters(in: .whitespacesAndNewlines)
+      switch item.name.lowercased() {
+      case "token", "code":
+        guard token == nil, let value, !value.isEmpty else { return nil }
+        token = value
+      case "direct", "url":
+        guard let value, !value.isEmpty else { return nil }
+        rawURLs.append(value)
+      case "urls":
+        guard let value, !value.isEmpty else { return nil }
+        if value.hasPrefix("[") {
+          guard let decoded = try? JSONDecoder().decode([String].self, from: Data(value.utf8)),
+                !decoded.isEmpty
+          else { return nil }
+          rawURLs.append(contentsOf: decoded)
+        } else {
+          rawURLs.append(value)
+        }
+      case "relay":
+        guard let value, !value.isEmpty else { return nil }
+        relayRoots.append(value)
+      case "name":
+        guard name == nil else { return nil }
+        name = value
+      case "v":
+        guard value == "1" else { return nil }
+      default:
+        return nil
+      }
+    }
+    guard let token, isCode(token) else { return nil }
+    for relay in relayRoots {
+      rawURLs.append(relay.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + "/c/" + token)
+    }
+    return validatedLink(code: token, rawURLs: rawURLs, name: name, allowPaths: true)
+  }
+
   /// Maximum display length for a pairing link's suggested server name.
   static let maximumNameLength = 64
 
@@ -282,8 +344,10 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
   }
 
   /// A blank `name` counts as none.
-  private static func validatedLink(code: String, rawURLs: [String], name: String?) -> Self? {
-    let addresses = rawURLs.map(normalizedOrigin)
+  private static func validatedLink(
+    code: String, rawURLs: [String], name: String?, allowPaths: Bool = false
+  ) -> Self? {
+    let addresses = rawURLs.map { normalizedOrigin($0, allowPaths: allowPaths) }
     guard !addresses.isEmpty, !addresses.contains(nil) else { return nil }
     var seen: Set<String> = []
     let origins = addresses.compactMap { $0 }.filter { seen.insert($0).inserted }
@@ -322,16 +386,21 @@ nonisolated struct OpenCodePairingLink: Equatable, Sendable {
     return Self(origin: address, code: String(parts[3]))
   }
 
-  /// A server base URL normalized to its origin: HTTP(S), a host, no
-  /// credentials, query, fragment or path beyond `/`.
-  private static func normalizedOrigin(_ address: String) -> String? {
+  /// A server base URL normalized without credentials, query or fragment.
+  /// Paths are kept only for Codex Relay links.
+  private static func normalizedOrigin(_ address: String, allowPaths: Bool = false) -> String? {
     guard var components = URLComponents(string: address),
           components.hasValidServerOrigin,
-          components.path.isEmpty || components.path == "/",
+          allowPaths || components.path.isEmpty || components.path == "/",
           let scheme = components.scheme?.lowercased()
     else { return nil }
     components.scheme = scheme
-    components.path = ""
+    if allowPaths {
+      while components.path.count > 1 && components.path.hasSuffix("/") { components.path.removeLast() }
+      if components.path == "/" { components.path = "" }
+    } else {
+      components.path = ""
+    }
     return components.url?.absoluteString
   }
 

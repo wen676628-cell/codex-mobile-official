@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>OpenCode</string>
+	<string>Codex Mobile</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -108,7 +108,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Dictate messages on device, and talk with OpenCode in voice calls. Call audio goes to the voice provider your calls use, such as OpenAI or Google.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Connect to the OpenCode server running on a computer on your network.</string>
+	<string>Connect to Codex Bridge running on a computer on your network or through a relay.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSSpeechRecognitionUsageDescription</key>
@@ -143,6 +143,7 @@
 	</dict>
 	<!-- opencode://session/<id>, opencode://new-session: open only, never start a call (SystemAction).
 	opencode://pair?code=<code>&url=<origin>: same-phone pairing without preview prefetch (OpenCodePairingLink).
+	codexremote://pair?direct=<bridge>&token=<token>: Codex Bridge pairing (OpenCodePairingLink).
 	opencode-ios://scrawl?…: ScrawlKit's setup links (.scrawl() in OpenCodeApp). -->
 	<key>CFBundleURLTypes</key>
 	<array>
@@ -153,6 +154,7 @@
 			<array>
 				<string>opencode</string>
 				<string>opencode-ios</string>
+				<string>codexremote</string>
 			</array>
 		</dict>
 	</array>

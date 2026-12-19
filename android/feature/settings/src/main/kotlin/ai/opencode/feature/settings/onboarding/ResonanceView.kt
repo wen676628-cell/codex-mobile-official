@@ -257,7 +257,8 @@ fun ResonanceView(
 }
 
 private const val BASE_BOTTOM = 28f
-private const val PAIR_COMMAND = "opencode pair --remote"
+private const val LAN_BRIDGE_COMMAND = "npm run dev:bridge:lan"
+private const val TUNNEL_BRIDGE_COMMAND = "npm run dev:bridge:tunnel"
 
 /** Where pages sit and whether they flow. */
 @Immutable
@@ -499,7 +500,16 @@ private fun ResonanceSteps(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             ResonanceStep(1, stringResource(R.string.settings_resonance_desktop_step_open), palette)
-            ResonanceStep(2, stringResource(R.string.settings_resonance_desktop_step_settings), palette)
+            ResonanceStep(2, stringResource(R.string.settings_resonance_desktop_step_settings), palette) {
+                ResonanceCommandButton(
+                    command = LAN_BRIDGE_COMMAND,
+                    palette = palette,
+                    enabled = desktopShown,
+                    reduceMotion = reduceMotion,
+                    onCopy = onCopy,
+                    modifier = Modifier.padding(top = 5.dp),
+                )
+            }
             ResonanceStep(3, stringResource(R.string.settings_resonance_desktop_step_pair), palette)
         }
         Column(
@@ -513,7 +523,7 @@ private fun ResonanceSteps(
         ) {
             ResonanceStep(1, stringResource(R.string.settings_resonance_cli_step_run), palette) {
                 ResonanceCommandButton(
-                    command = PAIR_COMMAND,
+                    command = TUNNEL_BRIDGE_COMMAND,
                     palette = palette,
                     enabled = !desktopShown,
                     reduceMotion = reduceMotion,

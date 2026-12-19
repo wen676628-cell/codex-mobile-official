@@ -7,14 +7,14 @@ import ai.opencode.server.internal.parseQueryItems
 import ai.opencode.server.internal.percentEncodeQueryComponent
 import ai.opencode.server.model.trimmedWhitespace
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import java.util.Base64
 
 /**
- * A one-time `opencode pair` code: JSON `{"code","urls","name"?}`, the `https://opencode.ai/pair#…` page,
- * an `opencode(-ios)://pair?code=…&url=…` deep link, or one `…/auth/connect/<code>` link. Never log
- * [code].
+ * A one-time OpenCode pairing code or a Codex Bridge `codexremote://pair?direct=…&token=…` link.
+ * Standard OpenCode links remain supported unchanged. Never log the pairing secret.
  */
 data class OpenCodePairingLink(
     /** Scheme, host and port only; the first listed address. */
@@ -34,6 +34,12 @@ data class OpenCodePairingLink(
      */
     val deepLinkURL: String
         get() {
+            if (candidateOrigins.any { !UrlParts.parse(it)?.path.isNullOrBlank() && UrlParts.parse(it)?.path != "/" }) {
+                val items = listOf("v" to "1", "token" to code) + candidateOrigins.map { "direct" to it } + listOfNotNull(name?.let { "name" to it })
+                return "codexremote://pair?" + items.joinToString("&") {
+                    percentEncodeQueryComponent(it.first) + "=" + percentEncodeQueryComponent(it.second)
+                }
+            }
             val items = listOf("code" to code) + candidateOrigins.map { "url" to it } + listOfNotNull(name?.let { "name" to it })
             return "opencode-ios://pair?" + items.joinToString("&") {
                 percentEncodeQueryComponent(it.first) + "=" + percentEncodeQueryComponent(it.second)
@@ -105,7 +111,7 @@ data class OpenCodePairingLink(
             val raw = if (trimmed.startsWith("{")) decodePayload(trimmed) else decodeDeepLink(trimmed) ?: decodePairPage(trimmed)
             if (raw == null) return null
             for (address in raw.urls) {
-                val reason = originProblem(address) ?: continue
+                val reason = originProblem(address, allowPath = raw.allowPaths) ?: continue
                 return UnusableAddress(shownAddress(address), reason)
             }
             return null
@@ -143,8 +149,8 @@ data class OpenCodePairingLink(
             return OpenCodePairingLink(origins[0], first.code, origins.drop(1))
         }
 
-        private val wrapBreak = Regex("""[ \t]*\r?\n[ \t]*(?![ \t]*\r?\n|(?i:https?|opencode(?:-ios)?)://)""")
-        private val copiedLink = Regex("""(?i)(?:https?|opencode(?:-ios)?)://[^\s<>"'`()\[\]{}]+""")
+        private val wrapBreak = Regex("""[ \t]*\r?\n[ \t]*(?![ \t]*\r?\n|(?i:https?|opencode(?:-ios)?|codexremote)://)""")
+        private val copiedLink = Regex("""(?i)(?:https?|opencode(?:-ios)?|codexremote)://[^\s<>"'`()\[\]{}]+""")
 
         private fun copiedLinks(text: String): List<OpenCodePairingLink> =
             copiedLink.findAll(text).mapNotNull { decode(it.value.trimEnd('.', ',', ';', ':', '!', '?')) }.toList()
@@ -182,7 +188,7 @@ data class OpenCodePairingLink(
         fun isPairingScheme(text: String): Boolean {
             val parts = UrlParts.parse(text.trimmedWhitespace()) ?: return false
             val scheme = parts.scheme?.lowercase() ?: return false
-            if (scheme != "opencode" && scheme != "opencode-ios") return false
+            if (scheme != "opencode" && scheme != "opencode-ios" && scheme != "codexremote") return false
             val host = parts.host?.lowercase() ?: return false
             return host == "pair" || host == "connect"
         }
@@ -213,7 +219,12 @@ data class OpenCodePairingLink(
 
         /** A code and its addresses as listed, before [validatedLink] checks them. */
         @Serializable
-        private data class Payload(val code: String, val urls: List<String>, val name: String? = null)
+        private data class Payload(
+            val code: String,
+            val urls: List<String>,
+            val name: String? = null,
+            @Transient val allowPaths: Boolean = false,
+        )
 
         private fun decodePayload(text: String): Payload? {
             val payload = try { WireJson.decodeFromString(Payload.serializer(), text) } catch (_: Exception) { return null }
@@ -226,6 +237,9 @@ data class OpenCodePairingLink(
             val link = UrlParts.parse(text) ?: return null
             if (link.user != null || link.password != null || link.port != null || link.rawFragment != null) return null
             val queryItems = parseQueryItems(link.rawQuery)?.ifEmpty { null } ?: return null
+            if (link.scheme?.lowercase() == "codexremote") {
+                return decodeCodexRemoteLink(link, queryItems)
+            }
             val pathCode: String? = if (link.path.isEmpty() || link.path == "/") null else {
                 val parts = link.path.split("/")
                 if (parts.size != 2 || parts[0].isNotEmpty() || parts[1].isEmpty()) return null
@@ -270,10 +284,66 @@ data class OpenCodePairingLink(
             return Payload(code, rawURLs, linkName)
         }
 
+        /** `codexremote://pair?direct=<bridge>&token=<token>` and its relay equivalent. */
+        private fun decodeCodexRemoteLink(
+            link: UrlParts,
+            queryItems: List<Pair<String, String?>>,
+        ): Payload? {
+            if (link.host?.lowercase() != "pair" && link.host?.lowercase() != "connect") return null
+            if (link.path.isNotEmpty() && link.path != "/") return null
+            var token: String? = null
+            var linkName: String? = null
+            val rawURLs = mutableListOf<String>()
+            val relayRoots = mutableListOf<String>()
+            for ((name, value) in queryItems) {
+                val trimmed = value?.trimmedWhitespace()?.ifEmpty { null }
+                when (name.lowercase()) {
+                    "token", "code" -> {
+                        if (token != null || trimmed == null) return null
+                        token = trimmed
+                    }
+                    "direct", "url" -> {
+                        if (trimmed == null) return null
+                        rawURLs += trimmed
+                    }
+                    "urls" -> {
+                        if (trimmed == null) return null
+                        if (trimmed.startsWith("[")) {
+                            val decoded = try {
+                                WireJson.decodeFromString(ListSerializer(String.serializer()), trimmed)
+                            } catch (_: Exception) { return null }
+                            if (decoded.isEmpty()) return null
+                            rawURLs += decoded
+                        } else {
+                            rawURLs += trimmed
+                        }
+                    }
+                    "relay" -> {
+                        if (trimmed == null) return null
+                        relayRoots += trimmed
+                    }
+                    "name" -> {
+                        if (linkName != null) return null
+                        linkName = trimmed.orEmpty()
+                    }
+                    "v" -> {
+                        if (trimmed != "1") return null
+                    }
+                    else -> return null
+                }
+            }
+            val code = token ?: return null
+            if (!isCode(code)) return null
+            for (relay in relayRoots) {
+                rawURLs += relay.trimEnd('/') + "/c/" + code
+            }
+            return Payload(code, rawURLs, linkName, allowPaths = true)
+        }
+
         /** One malformed address rejects the whole code. A blank name counts as none. */
         private fun validatedLink(listed: Payload): OpenCodePairingLink? {
             val code = listed.code
-            val addresses = listed.urls.map(::normalizedOrigin)
+            val addresses = listed.urls.map { normalizedOrigin(it, allowPath = listed.allowPaths) }
             if (addresses.isEmpty() || addresses.any { it == null }) return null
             val origins = addresses.filterNotNull().distinct()
             val name = listed.name?.trimmedWhitespace()?.ifEmpty { null }
@@ -293,17 +363,18 @@ data class OpenCodePairingLink(
             return OpenCodePairingLink(address, parts[3])
         }
 
-        /** A server base URL normalized to its origin: HTTP(S), a host, no credentials, query, fragment or path. */
-        private fun normalizedOrigin(address: String): String? {
-            if (originProblem(address) != null) return null
+        /** A server base URL normalized without credentials, query or fragment. Paths are kept only for Codex Relay links. */
+        private fun normalizedOrigin(address: String, allowPath: Boolean = false): String? {
+            if (originProblem(address, allowPath) != null) return null
             val parts = UrlParts.parse(address) ?: return null
             val scheme = parts.scheme?.lowercase() ?: return null
             val authority = (parts.rawAuthority ?: return null).removeSuffix(":")
-            return "$scheme://$authority"
+            val path = if (allowPath) parts.path.trimEnd('/') else ""
+            return "$scheme://$authority$path"
         }
 
         /** Why [address] can't be a server's base URL, finishing “it …”; null when it can. */
-        private fun originProblem(address: String): String? {
+        private fun originProblem(address: String, allowPath: Boolean = false): String? {
             val parts = UrlParts.parse(address) ?: return localized(R.string.server_pairing_origin_not_web_address)
             val scheme = parts.scheme?.lowercase()
             if (scheme != "http" && scheme != "https") return localized(R.string.server_pairing_origin_bad_scheme)
@@ -311,7 +382,7 @@ data class OpenCodePairingLink(
             if (parts.user != null || parts.password != null) return localized(R.string.server_pairing_origin_credentials)
             if (parts.rawQuery != null || parts.rawFragment != null) return localized(R.string.server_pairing_origin_query)
             parts.port?.let { if (it !in 1..65535) return localized(R.string.server_pairing_origin_port) }
-            if (parts.path.isNotEmpty() && parts.path != "/") return localized(R.string.server_pairing_origin_path)
+            if (!allowPath && parts.path.isNotEmpty() && parts.path != "/") return localized(R.string.server_pairing_origin_path)
             return null
         }
 
@@ -321,7 +392,8 @@ data class OpenCodePairingLink(
             val host = parts?.host?.lowercase()
             if (scheme == null || host.isNullOrEmpty()) return origin.lowercase()
             val port = parts.port ?: if (scheme == "https") 443 else 80
-            return "$scheme://$host:$port"
+            val path = parts.path.trimEnd('/')
+            return "$scheme://$host:$port$path"
         }
 
         /** Base64url, as the server mints them. */

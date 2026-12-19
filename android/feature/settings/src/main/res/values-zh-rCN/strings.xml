@@ -306,12 +306,12 @@
     <!-- Pairing scanner -->
     <string name="settings_pairing_paste">粘贴</string>
     <string name="settings_pairing_no_camera_title">无可用相机</string>
-    <string name="settings_pairing_no_camera_message">复制电脑上 `opencode pair` 输出的链接，然后粘贴到这里。</string>
+    <string name="settings_pairing_no_camera_message">复制电脑上 Codex Bridge 输出的链接，然后粘贴到这里。</string>
     <string name="settings_pairing_camera_off_title">相机权限未开启</string>
-    <string name="settings_pairing_camera_off_message">在设置中允许使用相机以扫描二维码，或粘贴 `opencode pair` 输出的链接。</string>
+    <string name="settings_pairing_camera_off_message">在设置中允许使用相机以扫描二维码，或粘贴 Codex Bridge 输出的链接。</string>
     <string name="settings_pairing_nothing_to_paste_title">没有可粘贴的内容</string>
-    <string name="settings_pairing_nothing_to_paste_message">剪贴板中没有配对链接。复制 opencode pair 输出的链接，然后再试一次。</string>
+    <string name="settings_pairing_nothing_to_paste_message">剪贴板中没有配对链接。复制 Codex Bridge 输出的 codexremote://pair 链接，然后再试一次。</string>
     <string name="settings_pairing_point_camera">将相机对准二维码</string>
     <string name="settings_pairing_paste_link">粘贴配对链接</string>
-    <string name="settings_pairing_computer_hint">在电脑上打开 OpenCode 的设置 → 配对，或在终端中运行 %1$s。</string>
+    <string name="settings_pairing_computer_hint">在电脑的 codex-mobile-remote 文件夹运行 %1$s 或 npm run dev:bridge:tunnel，然后扫描它输出的二维码。</string>
 </resources>

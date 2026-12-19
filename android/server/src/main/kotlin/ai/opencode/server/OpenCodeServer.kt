@@ -193,7 +193,7 @@ data class OpenCodeServer(
     val usesPairingToken: Boolean get() = PAIRING_TOKEN.matches(password)
 
     /**
-     * [path] on this server, replacing any query or fragment in the saved address.
+     * [path] under the saved address's path prefix, replacing any query or fragment.
      * Null unless the trimmed address is HTTP(S) with a host.
      */
     fun endpoint(path: String, query: List<Pair<String, String>> = emptyList()): HttpUrl? {
@@ -203,8 +203,10 @@ data class OpenCodeServer(
         if (scheme != "http" && scheme != "https") return null
         if (parts.host.isNullOrEmpty()) return null
         val base = trimmed.toHttpUrlOrNull() ?: return null
+        val basePath = base.encodedPath.trimEnd('/')
+        val endpointPath = percentEncodePath(path).let { if (it.startsWith("/")) it else "/$it" }
         val builder = base.newBuilder()
-            .encodedPath(percentEncodePath(path).let { if (it.startsWith("/")) it else "/$it" })
+            .encodedPath(if (basePath.isEmpty()) endpointPath else basePath + endpointPath)
             .query(null)
             .fragment(null)
         // Encoded as `URLComponents.queryItems` does: `/`, `:`, `?` stay literal, `[` `]` don't.

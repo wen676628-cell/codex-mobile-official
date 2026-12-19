@@ -241,11 +241,11 @@ struct WireRequestTests {
     #expect(requests[2].queryItems == [URLQueryItem(name: "location[directory]", value: "/a b")])
   }
 
-  @Test func serverEndpointReplacesPathQueryAndFragment() {
+  @Test func serverEndpointKeepsPathPrefixAndReplacesQueryAndFragment() {
     let server = OpenCodeServer(url: "  https://host.example:4096/base?token=x#part \n", username: "u", password: "p")
-    #expect(server.endpoint(path: "/api/event")?.absoluteString == "https://host.example:4096/api/event")
+    #expect(server.endpoint(path: "/api/event")?.absoluteString == "https://host.example:4096/base/api/event")
     #expect(server.endpoint(path: "/api/model", query: [URLQueryItem(name: "directory", value: "/a b")])?.absoluteString
-      == "https://host.example:4096/api/model?directory=/a%20b")
+      == "https://host.example:4096/base/api/model?directory=/a%20b")
     #expect(server.basicAuthorization == "Basic " + Data("u:p".utf8).base64EncodedString())
     #expect(OpenCodeServer(url: "https://host.example", username: "u", password: "").basicAuthorization == nil)
     for url in ["ftp://example.invalid", "https://", "not a url"] {
