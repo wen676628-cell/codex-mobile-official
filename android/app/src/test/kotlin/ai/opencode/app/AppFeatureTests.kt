@@ -622,7 +622,7 @@ class AppFeatureTests {
         store.send(AppFeature.Action.ConnectButtonTapped) { it.copy(serverURL = "") }
         store.receiveCase<AppFeature.Action.PairingCodeScanned> { it.copy(isEditingServer = false) }
         assertEquals(AppFeature.FailureContext.Phase.Pair, store.state.errorPhase)
-        assertEquals(true, store.state.errorMessage?.contains("That isn’t an OpenCode pairing code."))
+        assertEquals(true, store.state.errorMessage?.contains("That isn’t a Codex Bridge pairing link."))
         assertEquals(false, store.state.errorMessage?.contains("synthetic-pw"))
         assertTrue(savedServers.isEmpty())
         effects.skipInFlightEffects()
@@ -680,7 +680,7 @@ class AppFeatureTests {
         val firstPending = AppFeature.PendingPairing(id = id(0), link = expectedLink, replacedServerNames = listOf("Mini Trial"))
         assertEquals("Pair with mini-trial.taila8e7c7.ts.net:4196?", firstPending.title)
         assertEquals(
-            "OpenCode will pair with mini-trial.taila8e7c7.ts.net:4196 and switch to it. Saved credentials for Mini Trial may be replaced.",
+            "Codex Mobile will pair with mini-trial.taila8e7c7.ts.net:4196 and switch to it. Saved credentials for Mini Trial may be replaced.",
             firstPending.message,
         )
 
@@ -689,7 +689,7 @@ class AppFeatureTests {
             link = OpenCodePairingLink(origin = "https://opencode.abc123.opentunnel.xyz", code = "Ab3_x-9Q"),
         )
         assertEquals("Pair with opencode.abc123.opentunnel.xyz?", freshPending.title)
-        assertEquals("OpenCode will pair with opencode.abc123.opentunnel.xyz and switch to it.", freshPending.message)
+        assertEquals("Codex Mobile will pair with opencode.abc123.opentunnel.xyz and switch to it.", freshPending.message)
 
         val freshMultiPending = AppFeature.PendingPairing(
             id = id(100),
@@ -837,7 +837,7 @@ class AppFeatureTests {
 
         // Transcript and in-app browser taps on malformed pairing links also preserve Home and active call/dictation.
         val brokenTap = "https://opencode.abc123.opentunnel.xyz/auth/connect/bad!code"
-        val expectedInvalidMessage = "That isn’t an OpenCode pairing code. Run opencode pair --remote on your computer, then scan its QR code or paste the link it prints."
+        val expectedInvalidMessage = "That isn’t a Codex Bridge pairing link. Start Codex Bridge on your computer with npm run dev:bridge:lan or npm run dev:bridge:tunnel, then scan its QR code or paste the codexremote:// link it prints."
         store.send(AppFeature.Action.Home(HomeFeature.Action.detail(SessionFeature.Action.LinkTapped(brokenTap)))) {
             it.copy(pairingError = expectedInvalidMessage)
         }
