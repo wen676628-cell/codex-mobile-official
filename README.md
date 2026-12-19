@@ -1,5 +1,7 @@
 # OpenCode Mobile
 
+> **Codex Mobile fork:** The Android and iOS clients in this fork connect to a local Codex Bridge through its OpenCode V2-compatible API. See [CODEX_REMOTE.md](CODEX_REMOTE.md) for pairing, LAN/tunnel/Alma Relay setup, build status, and install notes.
+
 The OpenCode apps for iOS and Android, the notification relay, and the packages they share.
 
 | Folder | What | Stack |

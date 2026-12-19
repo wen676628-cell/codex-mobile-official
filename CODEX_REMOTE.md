@@ -6,6 +6,12 @@ SwiftUI + TCA. The Codex Bridge exposes an OpenCode V2-compatible `/api/*`
 surface, so the official clients keep their native transcript, reasoning, tool
 grouping, approval dock, composer, media and navigation behaviour.
 
+
+## Install
+
+- **Android:** download `CodexMobile-Android.apk` from the Codex Mobile prerelease. It is the CI debug-signed build with application ID `dev.ayan.codexmobile` and installs directly after allowing unknown sources.
+- **iOS:** download `CodexMobile-unsigned.ipa` for signing with your own Apple ID/team (for example Sideloadly or AltStore), or `CodexMobile-Simulator.zip` for a macOS iOS Simulator. The published IPA is intentionally unsigned; it is not an App Store/TestFlight build.
+
 ## Pair a computer
 
 On the computer, open a terminal in `codex-mobile-remote`:
@@ -24,6 +30,21 @@ Then scan the QR code printed by the Bridge, or paste its
 - username: `opencode`
 - password: the Codex Bridge token
 - address: the Bridge URL, including `/c/<token>` when using Alma Relay
+
+
+The QR code is a `codexremote://pair?...` link. Relay links use
+`codexremote://pair?v=1&relay=https%3A%2F%2Frelay.example&token=<token>`.
+
+## Build and verification
+
+- `.github/workflows/ios-fork.yml` builds the simulator Debug app and unsigned
+  device Release app on the `xcode-27` runner, then packages the IPA and
+  Simulator zip.
+- `.github/workflows/ios-codex-tests.yml` runs the focused pairing-link and
+  endpoint request tests on an iPhone 17 simulator.
+- The artifact checks verify `CFBundleDisplayName = Codex Mobile`, the
+  `codexremote` URL scheme, the executable, the app icon, and absence of a code
+  signature in the unsigned IPA.
 
 ## What is adapted
 
