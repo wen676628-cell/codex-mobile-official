@@ -262,7 +262,7 @@ class AppFeatureTests {
             // A second attempt (e.g. after a browser preview consumed the code) fails once with 401 and no retry.
             val error = expectClientError { OpenCodeClient.liveValue.redeemPairing(link) }
             assertEquals(401, error.statusCode)
-            assertEquals("This pairing code expired or was already used. Run `$codex-mobile-pair` again, or rerun the terminal pairing command.", error.message)
+            assertEquals("This pairing code expired or was already used. Run `\$codex-mobile-pair` again, or rerun the terminal pairing command.", error.message)
             assertEquals(2, fixture.requests.count { it.path == "/auth/connect/synth_code_1" })
         } finally {
             fixture.close()
