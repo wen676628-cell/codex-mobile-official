@@ -587,27 +587,27 @@ nonisolated enum ConnectionDoctorEngine {
         ? "Your computer is reachable on \(primary?.endpoint ?? "the network") — only the one-time QR code expired or was already used."
         : "Pairing codes are single-use and expire quickly."
       return make(.pairingCodeExpired, "Pairing code expired", note,
-        steps: ["Generate a fresh QR code in OpenCode Desktop or run `opencode pair --remote`.", "Scan the new code right away."],
-        command: "opencode pair --remote", action: .scanNewQR)
+        steps: ["Generate a fresh QR code in Codex desktop or run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote`.", "Scan the new code right away."],
+        command: "npx -y github:wen676628-cell/codex-mobile-remote pair --remote", action: .scanNewQR)
     }
 
     if priorStatuses.contains(404) || probes.contains(where: { $0.http == .notFound }) {
-      return make(.serverOutdated, "OpenCode on your computer needs an update",
+      return make(.serverOutdated, "Codex Mobile Bridge needs an update",
         "A server answered on \(primary?.endpoint ?? "that port"), but it doesn’t support V2 pairing.",
-        steps: ["Update OpenCode Desktop or CLI to the latest V2 release, then scan a new QR code."],
-        command: "curl -fsSL https://opencode.ai/v2/install | bash", action: .scanNewQR)
+        steps: ["Update the Codex Mobile plugin and Bridge, then scan a new QR code."],
+        command: "npx -y github:wen676628-cell/codex-mobile-remote install-plugin", action: .scanNewQR)
     }
 
     if !probes.isEmpty && probes.allSatisfy({ $0.route == ConnectionRoute.loopback.rawValue }) {
       return make(.loopbackAddress, "Computer is only listening locally",
         "The address is loopback (127.0.0.1), which another device can’t reach.",
-        steps: ["Run `opencode pair --remote` on your computer to create a reachable link."],
-        command: "opencode pair --remote", action: .scanNewQR)
+        steps: ["Run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote` on your computer to create a reachable link."],
+        command: "npx -y github:wen676628-cell/codex-mobile-remote pair --remote", action: .scanNewQR)
     }
 
     if let redir = probes.first(where: { $0.http == .redirected }) {
       return make(.proxyOrCaptivePortal, "A proxy or Wi-Fi login intercepted the request",
-        "\(redir.endpoint) redirected to \(redir.redirectHost ?? "another page") instead of answering as OpenCode.",
+        "\(redir.endpoint) redirected to \(redir.redirectHost ?? "another page") instead of answering as Codex Mobile Bridge.",
         steps: ["Finish any hotel/public Wi-Fi sign-in in Safari, or add proxy auth headers in Edit Server."],
         action: .editServer)
     }
@@ -615,8 +615,8 @@ nonisolated enum ConnectionDoctorEngine {
     if let tls = probes.first(where: { $0.http == .tlsError }) {
       return make(.tlsUntrusted, "HTTPS certificate isn’t trusted",
         "iOS rejected the TLS certificate for \(tls.host).",
-        steps: ["Use a trusted HTTPS certificate (such as Tailscale HTTPS or Let’s Encrypt), or run `opencode pair --remote`."],
-        command: "opencode pair --remote", action: .editServer)
+        steps: ["Use a trusted HTTPS certificate (such as Tailscale HTTPS or Let’s Encrypt), or run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote`."],
+        command: "npx -y github:wen676628-cell/codex-mobile-remote pair --remote", action: .editServer)
     }
 
     if let ats = probes.first(where: { $0.http == .atsBlocked }) {
@@ -630,7 +630,7 @@ nonisolated enum ConnectionDoctorEngine {
       let status = serverErr.httpStatus ?? 500
       return make(.serverError, "Server returned HTTP \(status)",
         "Your \(deviceName) reached \(serverErr.host), but the server answered HTTP \(status).",
-        steps: ["Wait a moment and tap Retry, or check OpenCode’s logs on your computer."],
+        steps: ["Wait a moment and tap Retry, or check Codex Mobile Bridge logs on your computer."],
         action: .retry)
     }
 
@@ -644,23 +644,23 @@ nonisolated enum ConnectionDoctorEngine {
 
     if probes.contains(where: { $0.tcp == .localNetworkDenied }) && device.isWiFi {
       return make(.localNetworkDenied, "Local Network access is off",
-        "iOS blocked OpenCode from reaching local Wi-Fi devices like \(primary?.host ?? "your computer").",
-        steps: ["Open iOS Settings and enable Local Network for OpenCode, then try again."],
+        "iOS blocked Codex Mobile from reaching local Wi-Fi devices like \(primary?.host ?? "your computer").",
+        steps: ["Open iOS Settings and enable Local Network for Codex Mobile, then try again."],
         action: .openIOSSettings)
     }
 
     if device.isCellular && onlyLAN {
       return make(.cellularVsLAN, "Connected to cellular, not Wi-Fi",
         "This server only has a local Wi-Fi address (\(primary?.host ?? "LAN")), which isn’t reachable over 5G or LTE.",
-        steps: ["Join the same Wi-Fi network as your computer, or run `opencode pair --remote` to connect from anywhere."],
-        command: "opencode pair --remote", action: .scanNewQR)
+        steps: ["Join the same Wi-Fi network as your computer, or run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote` to connect from anywhere."],
+        command: "npx -y github:wen676628-cell/codex-mobile-remote pair --remote", action: .scanNewQR)
     }
 
     if device.isWiFi && onlyLAN, let lan = primary, device.isOnSameWiFiSubnet(lan.host) == false {
       return make(.differentWiFiSubnet, "Different Wi-Fi network than your computer",
         "This \(deviceName) is on \(device.wifiIPv4 ?? "another subnet"), while your computer is on \(lan.host) (such as Guest Wi-Fi).",
-        steps: ["Switch both devices to the same Wi-Fi network, or run `opencode pair --remote`."],
-        command: "opencode pair --remote", action: .scanNewQR)
+        steps: ["Switch both devices to the same Wi-Fi network, or run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote`."],
+        command: "npx -y github:wen676628-cell/codex-mobile-remote pair --remote", action: .scanNewQR)
     }
 
     if let mismatch = probes.first(where: { $0.hasTailnetDNSMismatch }) {
@@ -687,8 +687,8 @@ nonisolated enum ConnectionDoctorEngine {
     if let refused = probes.first(where: { $0.tcp == .refused }) {
       return make(.portNotListening, "Nothing is listening on port \(refused.port)",
         "Your computer (\(refused.host)) answered on the network, but refused port \(refused.port).",
-        steps: ["Make sure OpenCode is running on your computer, or run `opencode pair --remote`."],
-        command: "opencode pair --remote", action: isPairing ? .scanNewQR : .retry)
+        steps: ["Make sure Codex Mobile Bridge is running on your computer, or run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote`."],
+        command: "npx -y github:wen676628-cell/codex-mobile-remote pair --remote", action: isPairing ? .scanNewQR : .retry)
     }
 
     if let ok = probes.first(where: { $0.http == .ok }) {
@@ -722,15 +722,15 @@ nonisolated enum ConnectionDoctorEngine {
       }
       return make(.firewallOrAsleep, headline, explanation,
         steps: isLAN
-          ? ["Allow OpenCode in macOS System Settings → Network → Firewall.", "Make sure your computer is awake, or run `opencode pair --remote`."]
-          : ["Make sure your computer is awake and running OpenCode, or run `opencode pair --remote`."],
-        command: "opencode pair --remote", action: .retry)
+          ? ["Allow Codex Mobile in macOS System Settings → Network → Firewall.", "Make sure your computer is awake, or run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote`."]
+          : ["Make sure your computer is awake and running Codex Mobile Bridge, or run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote`."],
+        command: "npx -y github:wen676628-cell/codex-mobile-remote pair --remote", action: .retry)
     }
 
     return make(.unknown, "Couldn’t reach \(primary?.host ?? "the server")",
       input.errorMessage,
-      steps: ["Make sure OpenCode is running on your computer, or run `opencode pair --remote`."],
-      command: "opencode pair --remote", action: .retry)
+      steps: ["Make sure Codex Mobile Bridge is running on your computer, or run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote`."],
+      command: "npx -y github:wen676628-cell/codex-mobile-remote pair --remote", action: .retry)
   }
 
   private static func buildChecks(
@@ -788,7 +788,7 @@ nonisolated enum ConnectionDoctorEngine {
       switch http {
       case .ok:
         let expired = priorStatuses.contains(401)
-        let detail = expired ? "Reachable · pairing code expired" : (probe.serverVersion.map { "OpenCode v\($0)" } ?? "OpenCode answered")
+        let detail = expired ? "Reachable · pairing code expired" : (probe.serverVersion.map { "Codex Mobile Bridge v\($0)" } ?? "Codex Mobile Bridge answered")
         checks.append(.init(title: "Server", detail: detail, status: expired ? .warn : .pass))
       case .authRequired:
         if isPairing {

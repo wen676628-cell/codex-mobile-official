@@ -367,7 +367,7 @@ final class TranscriptTouchTargetTests: TouchTargetUITestCase {
     // 1. The first run's onboarding and its Add Server sheet at ax5 (dark)
     app.terminate()
     launch(arguments: Config.all[3].arguments, environment: ["OPENCODE_PASSWORD": "", "OPENCODE_LAB_FRESH_INSTALL": "1"])
-    let heading = app.staticTexts["Connect to Codex Bridge"]
+    let heading = app.staticTexts["Pair with your computer"]
     XCTAssertTrue(heading.waitForExistence(timeout: 10))
     try await Task.sleep(for: .milliseconds(600))
     saveScreenshot("after-onboarding-ax5-dark")
@@ -381,7 +381,7 @@ final class TranscriptTouchTargetTests: TouchTargetUITestCase {
     XCTAssertTrue(manualButton.waitForExistence(timeout: 5))
     XCTAssertTrue(manualButton.isHittable)
     _ = assertTarget(manualButton, "Add Server Manually")
-    XCTAssertFalse(app.staticTexts["1, Install cloudflared, then run"].exists, "The Internet steps stay hidden from VoiceOver while Wi-Fi shows")
+    XCTAssertFalse(app.staticTexts["1, Run in your terminal"].exists, "The Terminal steps stay hidden from VoiceOver while Desktop shows")
     saveScreenshot("after-onboarding-bottom-ax5-dark")
     tap(manualButton)
     let paste = app.buttons["Paste"]

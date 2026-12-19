@@ -330,14 +330,12 @@ fun ResonanceFieldView(scene: ResonanceFieldScene, input: ResonanceFieldInput, m
             .clearAndSetSemantics { }
             .drawWithCache {
                 val ground = RuntimeShader(ResonanceGroundShaderSource)
-                val mark = RuntimeShader(ResonanceMarkShaderSource)
                 onDrawBehind {
                     val nanos = frameNanos.longValue
                     renderer.isDark = currentDark
                     renderer.draw(
                         drawContext.canvas.nativeCanvas,
                         ground,
-                        mark,
                         currentScene,
                         if (nanos == 0L) System.nanoTime() / 1e9 else nanos / 1e9,
                         size.width,

@@ -6,45 +6,65 @@ SwiftUI + TCA. The Codex Bridge exposes an OpenCode V2-compatible `/api/*`
 surface, so the official clients keep their native transcript, reasoning, tool
 grouping, approval dock, composer, media and navigation behaviour.
 
-
-## Install
-
-- **Android:** download `CodexMobile-Android.apk` from the Codex Mobile prerelease. It is the CI debug-signed build with application ID `dev.ayan.codexmobile` and installs directly after allowing unknown sources.
-- **iOS:** download `CodexMobile-unsigned.ipa` for signing with your own Apple ID/team (for example Sideloadly or AltStore), or `CodexMobile-Simulator.zip` for a macOS iOS Simulator. The published IPA is intentionally unsigned; it is not an App Store/TestFlight build.
-
 ## Pair a computer
 
-On the computer, open a terminal in `codex-mobile-remote`:
+### Desktop plugin (recommended)
+
+Install the Codex desktop plugin from the public marketplace repository:
 
 ```powershell
-npm install
-npm run dev:bridge:lan
+codex plugin marketplace add wen676628-cell/codex-mobile-plugin
+codex plugin add codex-mobile@codex-mobile
 ```
 
-Use `npm run dev:bridge:tunnel` when the phone and computer are on different
-networks (`cloudflared` must be installed).
+Then open Codex desktop and enter `$codex-mobile-pair`. The plugin starts the
+Bridge, opens a loopback pairing dashboard at `http://127.0.0.1:8788`, and
+returns the current QR code and pairing links. The same one-command installer
+is available from the Bridge package:
 
-Then scan the QR code printed by the Bridge, or paste its
-`codexremote://pair?...` link. For a manual connection, enter:
+```powershell
+npx -y github:wen676628-cell/codex-mobile-remote install-plugin
+```
+
+### Terminal
+
+Run the pairing command from any terminal:
+
+```powershell
+npx -y github:wen676628-cell/codex-mobile-remote pair --remote
+```
+
+The terminal and the local pairing dashboard print a QR code plus
+`codexremote://pair?...` links. On the phone, scan the QR code or open **Add
+Server Manually** and paste the link.
+
+### All connection routes
+
+- **Same Wi-Fi**: the default `--remote` mode binds the Bridge to `0.0.0.0` and
+  lists every LAN IPv4 address.
+- **Different networks**: run `npx -y github:wen676628-cell/codex-mobile-remote pair --remote --tunnel`
+  (requires `cloudflared`), or select Tunnel in the desktop plugin pairing flow.
+- **Alma Relay / permanent HTTPS**: configure `ALMA_RELAY_URL` or
+  `BRIDGE_PUBLIC_URL` before starting pairing; the dashboard then shows the
+  Relay/public pairing link as the primary QR code.
+- **Manual connection**: username `opencode`, password = the Codex Bridge token,
+  address = the Bridge URL (including `/c/<token>` for Alma Relay).
+
+Local setup without publishing the package:
+
+```powershell
+git clone https://github.com/wen676628-cell/codex-mobile-remote.git
+cd codex-mobile-remote
+npm install
+npm run build
+node bin/codex-mobile.mjs pair --remote
+```
+
+For a manual connection, enter:
 
 - username: `opencode`
 - password: the Codex Bridge token
 - address: the Bridge URL, including `/c/<token>` when using Alma Relay
-
-
-The QR code is a `codexremote://pair?...` link. Relay links use
-`codexremote://pair?v=1&relay=https%3A%2F%2Frelay.example&token=<token>`.
-
-## Build and verification
-
-- `.github/workflows/ios-fork.yml` builds the simulator Debug app and unsigned
-  device Release app on the `xcode-27` runner, then packages the IPA and
-  Simulator zip.
-- `.github/workflows/ios-codex-tests.yml` runs the focused pairing-link and
-  endpoint request tests on an iPhone 17 simulator.
-- The artifact checks verify `CFBundleDisplayName = Codex Mobile`, the
-  `codexremote` URL scheme, the executable, the app icon, and absence of a code
-  signature in the unsigned IPA.
 
 ## What is adapted
 

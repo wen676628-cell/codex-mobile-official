@@ -272,15 +272,15 @@ struct ServerDetailsAndPairingFixTests {
   // MARK: - Bug C: Pairing Error Copy & Escape Hatches
 
   @Test func pairingErrorCopyMentionsDesktopAndCLIWithCurlyApostrophes() {
-    #expect(invalidPairingCodeMessage.contains("That isn’t an OpenCode pairing code."))
-    #expect(invalidPairingCodeMessage.contains("Settings › Pairing"))
-    #expect(invalidPairingCodeMessage.contains("opencode pair --remote"))
+    #expect(invalidPairingCodeMessage.contains("That isn’t a Codex Mobile pairing code."))
+    #expect(invalidPairingCodeMessage.contains("$codex-mobile-pair"))
+    #expect(invalidPairingCodeMessage.contains("codex-mobile-remote pair --remote"))
     #expect(!invalidPairingCodeMessage.contains("'"))
     #expect(!invalidPairingCodeMessage.contains("`"))
 
     #expect(loopbackPairingMessage.contains("only listens on localhost"))
-    #expect(loopbackPairingMessage.contains("Settings › Pairing"))
-    #expect(loopbackPairingMessage.contains("opencode pair --remote"))
+    #expect(loopbackPairingMessage.contains("$codex-mobile-pair"))
+    #expect(loopbackPairingMessage.contains("codex-mobile-remote pair --remote"))
     #expect(!loopbackPairingMessage.contains("'"))
     #expect(!loopbackPairingMessage.contains("`"))
 
@@ -290,8 +290,8 @@ struct ServerDetailsAndPairingFixTests {
     #expect(expired.statusCode == 401)
     #expect(expired.message.hasPrefix("Couldn’t pair"))
     #expect(expired.message.contains("expired"))
-    #expect(expired.message.contains("Settings › Pairing"))
-    #expect(expired.message.contains("opencode pair --remote"))
+    #expect(expired.message.contains("Codex desktop"))
+    #expect(expired.message.contains("$codex-mobile-pair"))
     #expect(!expired.message.contains("'"))
     #expect(!expired.message.contains("`"))
 
@@ -300,7 +300,7 @@ struct ServerDetailsAndPairingFixTests {
     ])
     #expect(unsupported.statusCode == 404)
     #expect(unsupported.message.hasPrefix("Couldn’t pair"))
-    #expect(unsupported.message.contains("OpenCode Desktop or CLI"))
+    #expect(unsupported.message.contains("Codex Mobile Bridge"))
     #expect(!unsupported.message.contains("'"))
   }
 

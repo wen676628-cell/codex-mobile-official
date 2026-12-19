@@ -37,6 +37,13 @@ struct ResonanceView: View {
         : palette
       let measuredTextTop = screen.page == .onboarding ? titleTop : nil
       let pageID = pageKind(screen.page)
+      let fieldScene = ResonanceFieldScene.make(
+        screen,
+        geometry: geometry,
+        measuredTextTop: measuredTextTop,
+        isAccessibilitySize: dynamicTypeSize.isAccessibilitySize,
+        highContrast: colorSchemeContrast == .increased
+      )
 
       ZStack {
         palette.canvas
@@ -53,18 +60,25 @@ struct ResonanceView: View {
         }
 
         ResonanceFieldView(
-          scene: ResonanceFieldScene.make(
-            screen,
-            geometry: geometry,
-            measuredTextTop: measuredTextTop,
-            isAccessibilitySize: dynamicTypeSize.isAccessibilitySize,
-            highContrast: colorSchemeContrast == .increased
-          ),
+          scene: fieldScene,
           input: fieldInput
         )
         // The deep link alert puts the field out of focus with the page (the design's `.fx` blur).
         .blur(radius: pageBlur(for: screen))
         .animation(ResonanceTunables.glide.animation(reduceMotion: reduceMotion), value: pageBlur(for: screen))
+
+        if !fieldScene.isLive {
+          Image("OpenCodeAppMark")
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: 100, height: 100)
+            .position(x: fieldScene.mark.x, y: fieldScene.mark.y)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .blur(radius: pageBlur(for: screen))
+            .animation(ResonanceTunables.glide.animation(reduceMotion: reduceMotion), value: pageBlur(for: screen))
+        }
 
         // A page's words don't take touches, so a finger on them reaches the
         // field; the sheet and the alert stop it.
@@ -342,7 +356,7 @@ private struct ResonanceOnboardingPage: View {
   }
 
   private var title: some View {
-    Text("Connect to Codex Bridge")
+    Text("Pair with your computer")
       .resonanceText(.title)
       .foregroundStyle(palette.fg)
       .multilineTextAlignment(.center)
@@ -352,8 +366,8 @@ private struct ResonanceOnboardingPage: View {
       .onGeometryChange(for: CGFloat.self) {
         $0.frame(in: .named(ResonanceFieldView.coordinateSpace)).minY
       } action: { top in
-        // Accessibility sizes scroll the title; the field keeps the design's place.
-        measuredTitleTop = dynamicTypeSize > .large && !dynamicTypeSize.isAccessibilitySize ? top : nil
+        // Longer pairing steps lift the title; the field clears wherever it lands.
+        measuredTitleTop = dynamicTypeSize.isAccessibilitySize ? nil : top
       }
   }
 
@@ -366,7 +380,7 @@ private struct ResonanceOnboardingPage: View {
       desktopSteps(shown: mode == .desktop)
       cliSteps(shown: mode == .cli)
     }
-    .modifier(StepsBlock(allowsExpansion: dynamicTypeSize > .large))
+    .modifier(StepsBlock())
     .animation(ResonanceTunables.steps.animation(reduceMotion: reduceMotion), value: mode)
   }
 
@@ -377,17 +391,16 @@ private struct ResonanceOnboardingPage: View {
 
   private func desktopSteps(shown: Bool) -> some View {
     VStack(alignment: .leading, spacing: Self.rowGap) {
-      step(1, "Open the **codex-mobile-remote** folder and run `npm install` once")
-      step(2, "Start the LAN bridge", command: "npm run dev:bridge:lan")
-      step(3, "Scan the QR code it prints")
+      step(1, "In Codex desktop, open a terminal and install the **Codex Mobile** plugin", command: "npx -y github:wen676628-cell/codex-mobile-remote install-plugin")
+      step(2, "In Codex enter `$codex-mobile-pair`. Scan the QR code or paste the pairing link; choose Tunnel or Relay on the pairing page for different networks")
     }
     .modifier(StepsPose(hidden: !shown, x: -18, reduceMotion: reduceMotion))
   }
 
   private func cliSteps(shown: Bool) -> some View {
     VStack(alignment: .leading, spacing: Self.rowGap - 4) {
-      step(1, "Install cloudflared, then run", command: "npm run dev:bridge:tunnel")
-      step(2, "Scan the QR code it prints")
+      step(1, "Run in your terminal", command: "npx -y github:wen676628-cell/codex-mobile-remote pair --remote")
+      step(2, "Scan the QR code it prints, or paste the `codexremote://pair` link. Add `--tunnel` for different networks")
     }
     .modifier(StepsPose(hidden: !shown, x: 18, reduceMotion: reduceMotion))
   }
@@ -442,18 +455,10 @@ private struct ResonanceOnboardingPage: View {
 /// The 100 pt steps block, centred at the lists' own width; at Dynamic Type
 /// sizes above `.large` the lists wrap to the column instead and the block grows.
 private struct StepsBlock: ViewModifier {
-  let allowsExpansion: Bool
-
   func body(content: Content) -> some View {
-    if allowsExpansion {
-      content
-        .frame(maxWidth: .infinity, minHeight: 100, alignment: .leading)
-    } else {
-      content
-        .fixedSize(horizontal: true, vertical: false)
-        .frame(maxWidth: .infinity)
-        .frame(height: 100)
-    }
+    content
+      .fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: .infinity, minHeight: 100, alignment: .leading)
   }
 }
 

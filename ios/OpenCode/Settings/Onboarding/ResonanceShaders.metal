@@ -330,7 +330,7 @@ fragment float4 resonanceFragment(float4 position [[position]],
 
   float3 tone = mix(resonanceInk(u), resonanceEmber(u), warm);
   col = mix(col, tone, resonanceSat(cov + glow));
-  col = resonanceMarkOver(u, col, p, k);
+  // The Codex cloud-terminal mark is drawn as a SwiftUI image over the field.
 
   // Over the camera only the needles are drawn, premultiplied.
   float oa = resonanceSat(cov + glow);

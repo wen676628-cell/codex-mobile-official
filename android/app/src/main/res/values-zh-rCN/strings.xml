@@ -91,9 +91,9 @@
 
     <!-- Pairing (AppFeaturePairing) -->
     <string name="app_pairing_connected_announcement">已连接到 %1$s</string>
-    <string name="app_pairing_invalid_code">这不是 Codex Bridge 配对链接。请先在电脑的 codex-mobile-remote 目录运行 npm run dev:bridge:lan（同一 Wi-Fi）或 npm run dev:bridge:tunnel（任意网络），再扫描二维码或粘贴输出的 codexremote:// 链接。</string>
+    <string name="app_pairing_invalid_code">这不是 Codex Mobile 配对链接。请在 Codex 桌面端输入 `$codex-mobile-pair`，或在终端运行 `npx -y github:wen676628-cell/codex-mobile-remote pair --remote`，再扫描二维码或粘贴输出的 codexremote:// 链接。</string>
     <string name="app_pairing_unusable_address">无法使用此配对码中的“%1$s”：它%2$s。</string>
-    <string name="app_pairing_loopback">该 Bridge 仅监听 localhost，因此这台 %1$s 无法连接。请在同一 Wi-Fi 下运行 npm run dev:bridge:lan，或运行 npm run dev:bridge:tunnel 通过任意网络连接。</string>
+    <string name="app_pairing_loopback">该 Bridge 仅监听 localhost，因此这台 %1$s 无法连接。请在 Codex 桌面端运行 `$codex-mobile-pair`，或在终端运行 `npx -y github:wen676628-cell/codex-mobile-remote pair --remote`。</string>
 
     <!-- Shares (AppFeatureShares) -->
     <string name="app_share_server_no_longer_saved">此设备上已不再保存你分享内容到的服务器。请重新连接后再分享。</string>

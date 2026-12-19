@@ -359,4 +359,4 @@ struct ResonanceFeature {
 }
 
 /// The sheet's link is neither a pairing link nor a server address.
-let resonanceLinkProblemMessage = "Enter a full pairing link from Settings → Pairing or opencode pair --remote."
+let resonanceLinkProblemMessage = "Enter a full codexremote://pair link from `$codex-mobile-pair` or the terminal pairing command."

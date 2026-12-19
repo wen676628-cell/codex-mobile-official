@@ -330,13 +330,13 @@ struct ResonanceManualSheet: View {
   }
 
   private var hintCopy: AttributedString {
-    var text = AttributedString("Copy from ")
-    var settings = AttributedString("Settings → Pairing")
+    var text = AttributedString("In Codex desktop enter ")
+    var settings = AttributedString("$codex-mobile-pair")
     settings.font = .system(size: hintStrongSize, weight: .medium)
     settings.foregroundColor = palette.fg2
     text.append(settings)
-    text.append(AttributedString(" on Desktop, or run "))
-    var command = AttributedString("opencode pair --remote")
+    text.append(AttributedString(", or run in a terminal "))
+    var command = AttributedString("npx -y github:wen676628-cell/codex-mobile-remote pair --remote")
     command.font = .system(size: hintCodeSize, design: .monospaced)
     command.foregroundColor = palette.fg2
     text.append(command)

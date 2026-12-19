@@ -348,8 +348,8 @@ struct ResonanceSegmentedControl: View {
       .offset(y: 6)
 
       HStack(spacing: 0) {
-        half(.desktop, "Wi-Fi")
-        half(.cli, "Internet")
+        half(.desktop, "Desktop")
+        half(.cli, "Terminal")
       }
       .padding(.leading, 2)
     }
@@ -358,7 +358,7 @@ struct ResonanceSegmentedControl: View {
     // Two choices in one group, the chosen one selected: VoiceOver reads it as
     // a segmented control would, with each half's frame its own.
     .accessibilityElement(children: .contain)
-    .accessibilityLabel("Connection")
+    .accessibilityLabel("Where Codex runs")
   }
 
   private func half(_ mode: ResonanceFeature.Mode, _ title: String) -> some View {
@@ -429,7 +429,6 @@ struct ResonanceCommandButton: View {
           .foregroundStyle(palette.fg3)
         Text(command)
           .foregroundStyle(palette.fg)
-          .lineLimit(1)
           .frame(maxWidth: .infinity, alignment: .leading)
         ZStack {
           ResonanceGlyphView(.copy, size: 15)
@@ -447,13 +446,13 @@ struct ResonanceCommandButton: View {
       .padding(.leading, 12)
       .padding(.trailing, 10)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .frame(height: 36)
+      .frame(minHeight: 36)
       .background(palette.well, in: RoundedRectangle(cornerRadius: 10))
       .overlay {
         RoundedRectangle(cornerRadius: 10)
           .strokeBorder(palette.hair, lineWidth: 0.5)
       }
-      .frame(height: 44)
+      .frame(minHeight: 44)
       .contentShape(.rect)
     }
     .openCodePressStyle()

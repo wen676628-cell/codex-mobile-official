@@ -106,8 +106,8 @@
     <string name="server_error_load_server_details">无法加载服务器详情</string>
 
     <!-- LiveConnection.kt -->
-    <string name="server_error_pairing_expired">此配对码已过期或已使用。请重新运行 `opencode pair --remote`。</string>
-    <string name="server_error_pairing_unsupported">此服务器不支持配对链接。请更新电脑上的 OpenCode，或手动输入服务器信息。</string>
+    <string name="server_error_pairing_expired">此配对码已过期或已使用。请重新运行 `$codex-mobile-pair` 或终端配对命令。</string>
+    <string name="server_error_pairing_unsupported">此服务器不支持配对链接。请更新电脑上的 Codex Mobile Bridge，或手动输入服务器信息。</string>
 
     <!-- LiveEvents.kt, LiveTransport.kt, LiveFiles.kt, MediaReferenceFetch.kt, SharedEvents.kt -->
     <string name="server_error_invalid_url">请输入有效的 HTTP 或 HTTPS 服务器 URL。</string>

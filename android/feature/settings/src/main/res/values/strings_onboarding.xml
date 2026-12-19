@@ -29,6 +29,13 @@
     <string name="settings_resonance_desktop_step_pair">Scan the QR code it prints</string>
     <string name="settings_resonance_cli_step_run">Install cloudflared, then run in that folder</string>
     <string name="settings_resonance_cli_step_scan">Scan the QR code it prints</string>
+    <string name="settings_resonance_title_v2">Pair with your computer</string>
+    <string name="settings_resonance_mode_desktop_v2">Desktop</string>
+    <string name="settings_resonance_mode_terminal_v2">Terminal</string>
+    <string name="settings_resonance_desktop_step_install">Open a terminal in Codex desktop and install the **Codex Mobile** plugin</string>
+    <string name="settings_resonance_desktop_step_pair_v2">In Codex, enter `$codex-mobile-pair`. Scan the QR code or paste the pairing link on your phone; choose Tunnel or Relay on the pairing page for different networks</string>
+    <string name="settings_resonance_terminal_step_run">Run in your terminal</string>
+    <string name="settings_resonance_terminal_step_scan">Scan the QR code it prints, or paste the `codexremote://pair` link on your phone. Add `--tunnel` for different networks</string>
     <string name="settings_resonance_step">%1$d, %2$s</string>
     <string name="settings_resonance_copy_command">Copy %1$s</string>
     <string name="settings_resonance_scan_code">Scan Code</string>

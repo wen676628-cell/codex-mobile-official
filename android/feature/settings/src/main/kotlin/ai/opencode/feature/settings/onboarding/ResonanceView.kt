@@ -30,6 +30,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +46,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -69,10 +71,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -85,6 +89,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -209,6 +214,17 @@ fun ResonanceView(
             onCode = { currentSend(ResonanceFeature.Action.CodeFound(it)) },
         )
         ResonanceFieldView(scene, input, Modifier.fillMaxSize().clearAndSetSemantics {})
+        if (!scene.isLive) {
+            Image(
+                painter = painterResource(R.drawable.ic_codex_cloud_mark),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .offset(x = (scene.mark.x - 48f).dp, y = (scene.mark.y - 48f).dp)
+                    .size(96.dp)
+                    .clearAndSetSemantics {},
+            )
+        }
         Box(Modifier.fillMaxSize().then(if (touchable) Modifier.resonanceFieldTouches(input) else Modifier))
 
         val enterOffset = with(density) { 10.dp.roundToPx() }
@@ -257,8 +273,10 @@ fun ResonanceView(
 }
 
 private const val BASE_BOTTOM = 28f
-private const val LAN_BRIDGE_COMMAND = "npm run dev:bridge:lan"
-private const val TUNNEL_BRIDGE_COMMAND = "npm run dev:bridge:tunnel"
+private const val PLUGIN_INSTALL_COMMAND =
+    "npx -y github:wen676628-cell/codex-mobile-remote install-plugin"
+private const val TERMINAL_PAIR_COMMAND =
+    "npx -y github:wen676628-cell/codex-mobile-remote pair --remote"
 
 /** Where pages sit and whether they flow. */
 @Immutable
@@ -382,7 +400,7 @@ private fun ResonanceOnboardingWords(
     onCopy: (String) -> Unit,
 ) {
     Text(
-        stringResource(R.string.settings_resonance_title),
+        stringResource(R.string.settings_resonance_title_v2),
         style = ResonanceText.title,
         color = palette.fg,
         textAlign = TextAlign.Center,
@@ -410,8 +428,8 @@ private fun ResonanceModePicker(
     val label = stringResource(R.string.settings_resonance_mode_label)
     val edge = if (palette.canvas.luminanceIsDark()) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.08f)
     val options = listOf(
-        ResonanceFeature.Mode.desktop to stringResource(R.string.settings_resonance_mode_desktop),
-        ResonanceFeature.Mode.cli to stringResource(R.string.settings_resonance_mode_cli),
+        ResonanceFeature.Mode.desktop to stringResource(R.string.settings_resonance_mode_desktop_v2),
+        ResonanceFeature.Mode.cli to stringResource(R.string.settings_resonance_mode_terminal_v2),
     )
     Layout(
         modifier = Modifier.semantics { contentDescription = label }.selectableGroup(),
@@ -499,10 +517,9 @@ private fun ResonanceSteps(
                 .then(if (desktopShown) Modifier else Modifier.clearAndSetSemantics {}),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ResonanceStep(1, stringResource(R.string.settings_resonance_desktop_step_open), palette)
-            ResonanceStep(2, stringResource(R.string.settings_resonance_desktop_step_settings), palette) {
+            ResonanceStep(1, stringResource(R.string.settings_resonance_desktop_step_install), palette) {
                 ResonanceCommandButton(
-                    command = LAN_BRIDGE_COMMAND,
+                    command = PLUGIN_INSTALL_COMMAND,
                     palette = palette,
                     enabled = desktopShown,
                     reduceMotion = reduceMotion,
@@ -510,7 +527,7 @@ private fun ResonanceSteps(
                     modifier = Modifier.padding(top = 5.dp),
                 )
             }
-            ResonanceStep(3, stringResource(R.string.settings_resonance_desktop_step_pair), palette)
+            ResonanceStep(2, stringResource(R.string.settings_resonance_desktop_step_pair_v2), palette)
         }
         Column(
             Modifier
@@ -521,9 +538,9 @@ private fun ResonanceSteps(
                 .then(if (!desktopShown) Modifier else Modifier.clearAndSetSemantics {}),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            ResonanceStep(1, stringResource(R.string.settings_resonance_cli_step_run), palette) {
+            ResonanceStep(1, stringResource(R.string.settings_resonance_terminal_step_run), palette) {
                 ResonanceCommandButton(
-                    command = TUNNEL_BRIDGE_COMMAND,
+                    command = TERMINAL_PAIR_COMMAND,
                     palette = palette,
                     enabled = !desktopShown,
                     reduceMotion = reduceMotion,
@@ -531,7 +548,7 @@ private fun ResonanceSteps(
                     modifier = Modifier.padding(top = 5.dp),
                 )
             }
-            ResonanceStep(2, stringResource(R.string.settings_resonance_cli_step_scan), palette)
+            ResonanceStep(2, stringResource(R.string.settings_resonance_terminal_step_scan), palette)
         }
     }
 }
@@ -600,7 +617,14 @@ private fun ResonanceCommandButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("$", style = ResonanceText.command, color = palette.fg3)
-            Text(command, style = ResonanceText.command, color = palette.fg, modifier = Modifier.weight(1f, fill = false))
+            Text(
+                command,
+                style = ResonanceText.command,
+                color = palette.fg,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
             Box(contentAlignment = Alignment.Center) {
                 OpenCodeIcon(
                     SFSymbol.DocOnDoc,

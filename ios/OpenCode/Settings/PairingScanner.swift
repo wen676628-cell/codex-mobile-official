@@ -33,13 +33,13 @@ struct PairingScannerView: View {
           fallback(
             symbol: "camera.metering.unknown",
             title: "No Camera Available",
-            message: "Copy the link that `opencode pair --remote` prints on your computer, then paste it here."
+            message: "Copy the link from `$codex-mobile-pair` or the terminal pairing command, then paste it here."
           )
         } else if isAccessDenied {
           fallback(
             symbol: "camera.fill",
             title: "Camera Access Is Off",
-            message: "Allow camera access in Settings to scan the QR code, or paste the link that `opencode pair --remote` prints.",
+            message: "Allow camera access in Settings to scan the QR code, or paste the link from `$codex-mobile-pair`.",
             settings: cameraAccess == .denied
           )
         } else {
@@ -72,7 +72,7 @@ struct PairingScannerView: View {
       .alert("Nothing to Paste", isPresented: $pasteFailed) {
         Button("OK", role: .cancel) {}
       } message: {
-        Text("Your clipboard doesn’t have a pairing link. Copy the link that opencode pair --remote prints, then try again.")
+        Text("Your clipboard doesn’t have a pairing link. Copy the link from $codex-mobile-pair or the terminal pairing command, then try again.")
       }
       .task {
         let status = AVCaptureDevice.authorizationStatus(for: .video)
@@ -101,7 +101,7 @@ struct PairingScannerView: View {
       VStack(spacing: 6) {
         Text("Point your camera at the QR code")
           .font(.headline)
-        Text("Run \(Text("opencode pair --remote").font(.custom("BerkeleyMonoVariable-Regular", size: 15, relativeTo: .subheadline))) on your computer to show it.")
+        Text("Enter \(Text("$codex-mobile-pair").font(.custom("BerkeleyMonoVariable-Regular", size: 15, relativeTo: .subheadline))) in Codex desktop, or run the terminal pairing command.")
           .font(.subheadline)
           .foregroundStyle(.white.opacity(0.8))
       }
