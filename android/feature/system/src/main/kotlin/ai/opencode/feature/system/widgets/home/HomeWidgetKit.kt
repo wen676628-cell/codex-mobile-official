@@ -287,11 +287,11 @@ fun HomeWidgetCode(text: String, modifier: GlanceModifier = GlanceModifier, maxL
     }
 }
 
-/** The pixel wordmark, muted. */
+/** The Codex Mobile wordmark, tinted by the widget surface. */
 @Composable
 fun HomeWidgetWordmark(width: Dp = 156.dp) {
     Image(
-        provider = ImageProvider(R.drawable.ic_opencode_wordmark),
+        provider = ImageProvider(R.drawable.ic_codex_wordmark),
         contentDescription = null,
         modifier = GlanceModifier.size(width, width * 7 / 39),
         colorFilter = ColorFilter.tint(ColorProvider(day = Color(0xFFD2D2D2), night = Color(0xFF4E4E4E))),
