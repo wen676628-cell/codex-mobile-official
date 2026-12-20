@@ -1,0 +1,70 @@
+name: Verify mobile release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to inspect
+        required: false
+        default: mobile/v2.0.1
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release assets and check sums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir out && cd out
+          gh release download "${{ inputs.release_tag }}"
+          ls -l
+          sha256sum -c SHA256SUMS.txt
+      - name: Inspect APK
+        run: |
+          set -euo pipefail
+          cd out
+          unzip -l CodexMobile-Android.apk | head -n 25
+          AAPT=$(find /usr/local/lib/android /opt/android* -name aapt2 2>/dev/null | head -n 1 || true)
+          echo "AAPT=$AAPT"
+          if [ -n "$AAPT" ]; then
+            "$AAPT" dump badging CodexMobile-Android.apk | grep -E "^package:|^application-label|^launchable-activity" | head -n 5
+            "$AAPT" dump xmltree CodexMobile-Android.apk --file AndroidManifest.xml | grep -iE "codexremote|opencode" | head -n 10 || true
+          fi
+          python3 - <<'PY'
+          import zipfile
+          z = zipfile.ZipFile('CodexMobile-Android.apk')
+          names = z.namelist()
+          print('ENTRIES', len(names))
+          print('HAS_CLOUD_MARK', any('ic_codex_cloud_mark' in n for n in names))
+          print('HAS_LAUNCHER', any('ic_codex_launcher' in n for n in names))
+          raw = z.read('resources.arsc')
+          for needle in ['Codex Mobile', 'CodexMobile']:
+              print('ARSC_HAS', needle, needle.encode('utf-8') in raw or needle.encode('utf-16-le') in raw)
+          PY
+      - name: Inspect IPA
+        run: |
+          set -euo pipefail
+          cd out
+          python3 - <<'PY'
+          import zipfile, plistlib
+          z = zipfile.ZipFile('CodexMobile-unsigned.ipa')
+          names = z.namelist()
+          info_names = [n for n in names if n.endswith('.app/Info.plist')]
+          print('INFO_PLISTS', info_names)
+          info = plistlib.loads(z.read(info_names[0]))
+          print('DISPLAY', info.get('CFBundleDisplayName'))
+          print('NAME', info.get('CFBundleName'))
+          print('VERSION', info.get('CFBundleShortVersionString'), info.get('CFBundleVersion'))
+          schemes = [s for t in info.get('CFBundleURLTypes', []) for s in t.get('CFBundleURLSchemes', [])]
+          print('SCHEMES', schemes)
+          app = info_names[0][:-len('Info.plist')]
+          exe = info.get('CFBundleExecutable', '')
+          print('EXEC_EXISTS', (app + exe) in names)
+          print('SIGNED', any('_CodeSignature' in n or n.endswith('embedded.mobileprovision') for n in names))
+          PY
