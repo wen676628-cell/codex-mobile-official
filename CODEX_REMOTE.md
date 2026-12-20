@@ -82,6 +82,12 @@ For a manual connection, enter:
 - password: the Codex Bridge token
 - address: the Bridge URL, including `/c/<token>` when using Alma Relay
 
+## Releases
+
+- Android APK / iOS IPA / Simulator: [`mobile/v2.0.1`](https://github.com/wen676628-cell/codex-mobile-official/releases/tag/mobile/v2.0.1)
+- Codex desktop plugin + CLI: [`v0.1.5`](https://github.com/wen676628-cell/codex-mobile-plugin/releases/tag/v0.1.5)
+- Bridge + PWA + CLI: [`v0.1.0`](https://github.com/wen676628-cell/codex-mobile-remote/releases/tag/v0.1.0)
+
 ## What is adapted
 
 - `codexremote://pair?direct=…&token=…` and
