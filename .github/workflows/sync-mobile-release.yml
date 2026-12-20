@@ -1,0 +1,58 @@
+name: Sync mobile release
+
+on:
+  workflow_dispatch:
+    inputs:
+      android_run_id:
+        description: CI run id whose Android APK should refresh the combined release
+        required: false
+        default: ""
+      ios_run_id:
+        description: iOS fork build run id whose IPA should refresh the combined release
+        required: false
+        default: ""
+      release_tag:
+        description: Release tag to overwrite
+        required: false
+        default: mobile/v2.0.1
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          if [ -n "${{ inputs.android_run_id }}" ]; then
+            gh run download "${{ inputs.android_run_id }}" -p "opencode-android-*.apk" -D out/android
+            apk=$(find out/android -name 'opencode-android-*.apk' | head -n 1)
+            cp "$apk" out/CodexMobile-Android.apk
+          fi
+          if [ -n "${{ inputs.ios_run_id }}" ]; then
+            gh run download "${{ inputs.ios_run_id }}" -n codex-mobile-ios -D out/ios
+            cp out/ios/CodexMobile-unsigned.ipa out/CodexMobile-unsigned.ipa
+            cp out/ios/CodexMobile-Simulator.zip out/CodexMobile-Simulator.zip
+          fi
+      - name: Write checksums and upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd out
+          files=""
+          for f in CodexMobile-Android.apk CodexMobile-unsigned.ipa CodexMobile-Simulator.zip; do
+            [ -f "$f" ] && files="$files $f"
+          done
+          sha256sum $files > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          ls -l
+          gh release upload "${{ inputs.release_tag }}" $files SHA256SUMS.txt --clobber
