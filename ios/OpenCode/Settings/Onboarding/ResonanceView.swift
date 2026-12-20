@@ -392,15 +392,15 @@ private struct ResonanceOnboardingPage: View {
   private func desktopSteps(shown: Bool) -> some View {
     VStack(alignment: .leading, spacing: Self.rowGap) {
       step(1, "In Codex desktop, open a terminal and install the **Codex Mobile** plugin", command: "npx -y github:wen676628-cell/codex-mobile-plugin install-plugin")
-      step(2, "In Codex enter `$codex-mobile-pair`. Scan the QR code or paste the pairing link; choose Tunnel or Relay on the pairing page for different networks")
+      step(2, "In Codex enter `$codex-mobile-pair`. The plugin starts the bridge and opens the pairing page; scan the QR code or paste the link. Same Wi-Fi and different networks are all there: Cloudflare / Serveo fallback, relay, Tailscale, fixed HTTPS")
     }
     .modifier(StepsPose(hidden: !shown, x: -18, reduceMotion: reduceMotion))
   }
 
   private func cliSteps(shown: Bool) -> some View {
     VStack(alignment: .leading, spacing: Self.rowGap - 4) {
-      step(1, "Run in your terminal", command: "npx -y github:wen676628-cell/codex-mobile-plugin pair --remote")
-      step(2, "Scan the QR code it prints, or paste the `codexremote://pair` link. Add `--tunnel` for different networks")
+      step(1, "Run in your terminal (opens same Wi-Fi and different-network routes together)", command: "npx -y github:wen676628-cell/codex-mobile-plugin pair --remote --tunnel")
+      step(2, "Scan the QR code it prints, or paste the `codexremote://pair` link on your phone. The pairing page lists every cross-network option: Cloudflare / Serveo fallback, relay, Tailscale, fixed HTTPS (ngrok/frp)")
     }
     .modifier(StepsPose(hidden: !shown, x: 18, reduceMotion: reduceMotion))
   }

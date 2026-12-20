@@ -16,7 +16,7 @@ nonisolated extension OpenCodeClient {
       followsRedirects: false, isConnectionProbe: true, server: server
     )
     guard info.identifies(server) else {
-      throw OpenCodeClientError(message: "A different OpenCode server answered at this address.")
+      throw OpenCodeClientError(message: "A different server answered at this address.")
     }
     await OpenCodeReadCache.shared.storeServerVersion(info.version, for: server.persistenceID)
   }
@@ -114,7 +114,7 @@ nonisolated extension OpenCodeClient {
         statusCode: 404, connectionFailures: details
       )
     }
-    var failure = failures.last ?? OpenCodeClientError(message: "Couldn’t reach the OpenCode server")
+    var failure = failures.last ?? OpenCodeClientError(message: "Couldn’t reach the Codex Bridge")
     failure.connectionFailures = details
     return failure
   }

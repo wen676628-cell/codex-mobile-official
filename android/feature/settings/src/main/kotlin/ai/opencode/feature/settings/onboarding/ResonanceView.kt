@@ -276,7 +276,7 @@ private const val BASE_BOTTOM = 28f
 private const val PLUGIN_INSTALL_COMMAND =
     "npx -y github:wen676628-cell/codex-mobile-plugin install-plugin"
 private const val TERMINAL_PAIR_COMMAND =
-    "npx -y github:wen676628-cell/codex-mobile-plugin pair --remote"
+    "npx -y github:wen676628-cell/codex-mobile-plugin pair --remote --tunnel"
 
 /** Where pages sit and whether they flow. */
 @Immutable

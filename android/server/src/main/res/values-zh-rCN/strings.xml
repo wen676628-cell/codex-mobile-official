@@ -56,13 +56,13 @@
     <string name="server_run_retry_now">%1$s · 重试中</string>
 
     <!-- OpenCodeClientError.kt -->
-    <string name="server_error_unreachable">无法连接到 OpenCode 服务器</string>
+    <string name="server_error_unreachable">无法连接到 Codex Bridge。请确认电脑端配对仍在运行，并重新扫码或粘贴配对链接</string>
     <string name="server_error_folder_gone">文件夹已不存在</string>
-    <string name="server_error_uploads_unsupported">此服务器不支持文件附件。请更新电脑上的 OpenCode。</string>
-    <string name="server_error_archiving_unsupported">此服务器不支持归档。请更新电脑上的 OpenCode。</string>
+    <string name="server_error_uploads_unsupported">此服务器不支持文件附件。请更新电脑上的 Codex Mobile Bridge。</string>
+    <string name="server_error_archiving_unsupported">此服务器不支持归档。请更新电脑上的 Codex Mobile Bridge。</string>
 
     <!-- LocalNetworkPermission.kt -->
-    <string name="server_local_network_denied">OpenCode 无权访问局域网中的设备。请在设置中为 OpenCode 开启“附近的设备”权限，然后重试。</string>
+    <string name="server_local_network_denied">Codex Mobile 无权访问局域网中的设备。请在设置中为 Codex Mobile 开启“附近的设备”权限，然后重试。</string>
 
     <!-- SessionTitle.kt -->
     <string name="server_session_title_untitled">未命名会话</string>

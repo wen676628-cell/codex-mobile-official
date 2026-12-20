@@ -590,7 +590,7 @@ struct AppView: View {
 
   private var editHint: String {
     guard let editing = store.editingSavedServer else {
-      return "Paste the link `opencode pair --remote` prints to pair, or use the address and password your OpenCode server runs with. The username is usually opencode."
+      return "Paste the `codexremote://pair` link printed by Codex Bridge, or enter its address with username `opencode` and the Bridge token as the password."
     }
     return editing.usesPairingToken
       ? "Changes are saved once this server connects. This server was paired, so its password is a session token; scan a new pairing code instead of changing it."

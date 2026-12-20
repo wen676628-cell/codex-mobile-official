@@ -28,10 +28,10 @@ npx -y github:wen676628-cell/codex-mobile-plugin install-plugin
 
 ### Terminal
 
-Run the pairing command from any terminal:
+Run the pairing command from any terminal (same Wi-Fi and different networks in one step):
 
 ```powershell
-npx -y github:wen676628-cell/codex-mobile-plugin pair --remote
+npx -y github:wen676628-cell/codex-mobile-plugin pair --remote --tunnel
 ```
 
 The terminal and the local pairing dashboard print a QR code plus
@@ -40,13 +40,24 @@ Server Manually** and paste the link.
 
 ### All connection routes
 
-- **Same Wi-Fi**: the default `--remote` mode binds the Bridge to `0.0.0.0` and
-  lists every LAN IPv4 address.
-- **Different networks**: run `npx -y github:wen676628-cell/codex-mobile-plugin pair --remote --tunnel`
-  (requires `cloudflared`), or select Tunnel in the desktop plugin pairing flow.
-- **Alma Relay / permanent HTTPS**: configure `ALMA_RELAY_URL` or
-  `BRIDGE_PUBLIC_URL` before starting pairing; the dashboard then shows the
-  Relay/public pairing link as the primary QR code.
+The pairing dashboard lists every available route with its own QR code and copy
+button, and the main `codexremote://pair` link carries every reachable address as
+repeated `direct` parameters, so the phone tries them in parallel and switches
+without re-pairing.
+
+- **Same Wi-Fi**: `--remote` binds the Bridge to `0.0.0.0` and lists every LAN
+  IPv4 address.
+- **Different networks, automatic tunnel**: `pair --remote --tunnel` tries a
+  Cloudflare Quick Tunnel first, then automatically falls back to a Serveo SSH
+  tunnel when Cloudflare returns 429 or is unavailable. Force one with
+  `--cloudflare` / `--serveo` / `--tunnel-provider auto|cloudflare|serveo`.
+- **Tailscale private network**: with Tailscale signed in on both devices, the
+  Bridge automatically detects `100.64.0.0/10` addresses and adds a Tailscale
+  route (Tailscale Funnel URLs also work as a public HTTPS route).
+- **Alma Relay / self-hosted relay**: set `ALMA_RELAY_URL` (and
+  `RELAY_REGISTRATION_KEY` if needed) or pass `--relay https://relay.example.com`.
+- **Named HTTPS tunnel (Cloudflare named tunnel, ngrok, frp, Tailscale Funnel)**:
+  pass `--public-url https://your-public-url` or set `BRIDGE_PUBLIC_URL`.
 - **Manual connection**: username `opencode`, password = the Codex Bridge token,
   address = the Bridge URL (including `/c/<token>` for Alma Relay).
 
@@ -57,7 +68,7 @@ git clone https://github.com/wen676628-cell/codex-mobile-remote.git
 cd codex-mobile-remote
 npm install
 npm run build
-node bin/codex-mobile.mjs pair --remote
+node bin/codex-mobile.mjs pair --remote --tunnel
 ```
 
 For a manual connection, enter:
