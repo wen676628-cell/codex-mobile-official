@@ -47,10 +47,15 @@ without re-pairing.
 
 - **Same Wi-Fi**: `--remote` binds the Bridge to `0.0.0.0` and lists every LAN
   IPv4 address.
-- **Different networks, automatic tunnel**: `pair --remote --tunnel` tries a
-  Cloudflare Quick Tunnel first, then automatically falls back to a Serveo SSH
-  tunnel when Cloudflare returns 429 or is unavailable. Force one with
-  `--cloudflare` / `--serveo` / `--tunnel-provider auto|cloudflare|serveo`.
+- **Different networks, OpenTunnel (default)**: `pair --remote --tunnel` attaches
+  the machine's OpenTunnel identity and publishes a stable
+  `https://<route>.<id>.opentunnel.xyz` address that survives restarts (first
+  certificate setup can take about a minute). Force it with `--opentunnel`;
+  `OPENTUNNEL_API` points the SDK at a self-hosted OpenTunnel server.
+- **Different networks, fallback tunnels**: if OpenTunnel is unavailable, the
+  launcher tries a Cloudflare Quick Tunnel, then a Serveo SSH tunnel (Cloudflare
+  429 included). Force one with `--cloudflare` / `--serveo` /
+  `--tunnel-provider auto|opentunnel|cloudflare|serveo`.
 - **Tailscale private network**: with Tailscale signed in on both devices, the
   Bridge automatically detects `100.64.0.0/10` addresses and adds a Tailscale
   route (Tailscale Funnel URLs also work as a public HTTPS route).
