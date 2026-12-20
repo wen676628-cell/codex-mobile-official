@@ -1,6 +1,14 @@
 # OpenCode Mobile
 
-> **Codex Mobile fork:** The Android and iOS clients in this fork connect to a local Codex Bridge through its OpenCode V2-compatible API. See [CODEX_REMOTE.md](CODEX_REMOTE.md) for pairing, LAN/tunnel/Alma Relay setup, build status, and install notes.
+> **This is the Codex Mobile fork.** The native Android/iOS clients are wired to
+> Codex Bridge and pair with the desktop plugin over OpenTunnel, Cloudflare,
+> Serveo, relay or Tailscale.
+>
+> - Download: [`mobile/v2.0.1`](https://github.com/wen676628-cell/codex-mobile-official/releases/tag/mobile/v2.0.1) (Android APK / unsigned iOS IPA / Simulator)
+> - Setup guide: [`CODEX_REMOTE.md`](CODEX_REMOTE.md)
+> - Desktop plugin: [`codex-mobile-plugin v0.1.5`](https://github.com/wen676628-cell/codex-mobile-plugin/releases/tag/v0.1.5)
+> - Bridge: [`codex-mobile-remote v0.1.0`](https://github.com/wen676628-cell/codex-mobile-remote/releases/tag/v0.1.0)
+
 
 The OpenCode apps for iOS and Android, the notification relay, and the packages they share.
 
