@@ -32,8 +32,9 @@ jobs:
           set -euo pipefail
           mkdir -p out
           if [ -n "${{ inputs.android_run_id }}" ]; then
-            gh run download "${{ inputs.android_run_id }}" -p "opencode-android-*.apk" -D out/android
+            gh run download "${{ inputs.android_run_id }}" -p "opencode-android-*" -D out/android
             apk=$(find out/android -name 'opencode-android-*.apk' | head -n 1)
+            test -n "$apk"
             cp "$apk" out/CodexMobile-Android.apk
           fi
           if [ -n "${{ inputs.ios_run_id }}" ]; then
