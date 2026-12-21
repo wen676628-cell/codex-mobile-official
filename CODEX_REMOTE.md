@@ -85,6 +85,7 @@ For a manual connection, enter:
 ## Releases
 
 - Android APK / iOS IPA / Simulator: [`mobile/v2.0.1`](https://github.com/wen676628-cell/codex-mobile-official/releases/tag/mobile/v2.0.1)
+- Android 推荐 `CodexMobile-Android-arm64.apk`（约 39 MB，R8 release + arm64）；`CodexMobile-Android-universal.apk`（约 70 MB）用于旧设备/模拟器；`CodexMobile-Android.apk` 是 147 MB debug 包。
 - Codex desktop plugin + CLI: [`v0.1.5`](https://github.com/wen676628-cell/codex-mobile-plugin/releases/tag/v0.1.5)
 - Bridge + PWA + CLI: [`v0.1.0`](https://github.com/wen676628-cell/codex-mobile-remote/releases/tag/v0.1.0)
 
