@@ -21,6 +21,11 @@ android {
         versionName = providers.environmentVariable("OC_VERSION_NAME").orNull
             ?: ("0.1.0" + (providers.environmentVariable("OC_VERSION_SUFFIX").orNull?.let { "-$it" } ?: ""))
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // The published arm64 APK keeps only the ABI modern phones use; without the
+        // property the release build stays universal.
+        if (providers.gradleProperty("codexArm64Only").isPresent) {
+            ndk { abiFilters += listOf("arm64-v8a") }
+        }
     }
     // The release bundle is built unsigned; android-release.yml signs it with the Play upload key.
     buildTypes {
