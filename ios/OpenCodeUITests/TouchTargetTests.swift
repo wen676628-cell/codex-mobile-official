@@ -377,13 +377,13 @@ final class TranscriptTouchTargetTests: TouchTargetUITestCase {
     let scanButton = app.buttons["Scan Code"]
     XCTAssertTrue(scanButton.isHittable)
     _ = assertTarget(scanButton, "Scan Code")
-    let manualButton = app.buttons["Add Server Manually"]
-    XCTAssertTrue(manualButton.waitForExistence(timeout: 5))
-    XCTAssertTrue(manualButton.isHittable)
-    _ = assertTarget(manualButton, "Add Server Manually")
+    let pasteLinkButton = app.buttons["Paste Link"]
+    XCTAssertTrue(pasteLinkButton.waitForExistence(timeout: 5))
+    XCTAssertTrue(pasteLinkButton.isHittable)
+    _ = assertTarget(pasteLinkButton, "Paste Link")
     XCTAssertFalse(app.staticTexts["1, Run in your terminal"].exists, "The Terminal steps stay hidden from VoiceOver while Desktop shows")
     saveScreenshot("after-onboarding-bottom-ax5-dark")
-    tap(manualButton)
+    tap(pasteLinkButton)
     let paste = app.buttons["Paste"]
     XCTAssertTrue(paste.waitForExistence(timeout: 5))
     _ = assertTarget(paste, "Paste")

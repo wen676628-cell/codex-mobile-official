@@ -181,7 +181,7 @@ struct ResonanceView: View {
         measuredTitleTop: $titleTop,
         onMode: { store.send(.resonance(.modeTapped($0))) },
         onScan: { store.send(.resonance(.scanTapped)) },
-        onAddManually: { store.send(.resonance(.addManuallyTapped)) },
+        onPasteLink: { store.send(.resonance(.addManuallyTapped)) },
         onCopyCommand: { store.send(.copyTextTapped($0)) },
         onDismiss: { store.send(.resonance(.dismissTapped)) }
       )
@@ -279,7 +279,7 @@ struct ResonanceView: View {
 }
 
 /// “Pair with your computer” (`.ob`): the Desktop or CLI steps, Scan Code and
-/// Add Server Manually, over the field. Its column hangs from the actions, so
+/// Paste Link, over the field. Its column hangs from the actions, so
 /// larger Dynamic Type raises the title, which the field then clears.
 private struct ResonanceOnboardingPage: View {
   let mode: ResonanceFeature.Mode
@@ -289,7 +289,7 @@ private struct ResonanceOnboardingPage: View {
   @Binding var measuredTitleTop: CGFloat?
   let onMode: (ResonanceFeature.Mode) -> Void
   let onScan: () -> Void
-  let onAddManually: () -> Void
+  let onPasteLink: () -> Void
   let onCopyCommand: (String) -> Void
   let onDismiss: () -> Void
 
@@ -337,18 +337,16 @@ private struct ResonanceOnboardingPage: View {
 
   @ViewBuilder private var actions: some View {
     ResonancePrimaryButton("Scan Code", glyph: .scan, palette: palette, action: onScan)
-    ResonanceQuietButton("Add Server Manually", palette: palette, action: onAddManually)
+    ResonanceQuietButton("Paste Link", palette: palette, action: onPasteLink)
   }
 
-  /// Title, the Desktop/CLI choice and its steps: the title's 31 pt line box,
-  /// 10 to the control's 44 pt frame (6 of it above its 32 pt track), 18 to
-  /// the steps' 100 pt, each less the fraction of a point SF sets its glyphs
-  /// higher than the browser does in the same line box (measured at 844).
+  /// Title, the Desktop/CLI cards and their steps. The cards are taller than
+  /// the old segmented control, so the column lifts naturally with the steps.
   private var column: some View {
     VStack(spacing: 0) {
       title
         .padding(.bottom, 9.6)
-      ResonanceSegmentedControl(selection: mode, palette: palette, onSelect: onMode)
+      ResonanceModeCards(selection: mode, palette: palette, onSelect: onMode)
         .padding(.bottom, 17.4)
       steps
     }
@@ -392,15 +390,15 @@ private struct ResonanceOnboardingPage: View {
   private func desktopSteps(shown: Bool) -> some View {
     VStack(alignment: .leading, spacing: Self.rowGap) {
       step(1, "In Codex desktop, open a terminal and install the **Codex Mobile** plugin", command: "npx -y github:wen676628-cell/codex-mobile-plugin install-plugin")
-      step(2, "In Codex enter `$codex-mobile-pair`. The plugin starts the bridge and opens the pairing page; scan the QR code or paste the link. Same Wi-Fi and different networks are all there: OpenTunnel fixed hostname (default, stable across restarts), Cloudflare / Serveo fallback, relay, Tailscale, fixed HTTPS")
+      step(2, "In Codex enter `$codex-mobile-pair`. The plugin starts the bridge and opens the pairing page; scan the QR code or paste the link on your phone.")
     }
     .modifier(StepsPose(hidden: !shown, x: -18, reduceMotion: reduceMotion))
   }
 
   private func cliSteps(shown: Bool) -> some View {
     VStack(alignment: .leading, spacing: Self.rowGap - 4) {
-      step(1, "Run in your terminal (opens same Wi-Fi and different-network routes together)", command: "npx -y github:wen676628-cell/codex-mobile-plugin pair --remote --tunnel")
-      step(2, "Scan the QR code it prints, or paste the `codexremote://pair` link on your phone. The pairing page lists every cross-network option: OpenTunnel fixed hostname (default), Cloudflare / Serveo fallback, relay, Tailscale, fixed HTTPS (ngrok/frp)")
+      step(1, "Run in your terminal", command: "npx -y github:wen676628-cell/codex-mobile-plugin pair --remote --tunnel")
+      step(2, "Scan the QR code it prints, or paste the `codexremote://pair` link on your phone.")
     }
     .modifier(StepsPose(hidden: !shown, x: 18, reduceMotion: reduceMotion))
   }

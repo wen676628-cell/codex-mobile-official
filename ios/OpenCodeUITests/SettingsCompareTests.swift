@@ -388,12 +388,12 @@ final class SettingsCompareTests: SessionLabUITestCase {
     let scanCancel = app.buttons["Cancel"].firstMatch
     XCTAssertTrue(scanCancel.waitForExistence(timeout: 5))
     point(CGPoint(x: scanCancel.frame.midX, y: scanCancel.frame.midY)).tap()
-    let addManualBtn = app.buttons["Add Server Manually"]
+    let addManualBtn = app.buttons["Paste Link"]
     XCTAssertTrue(addManualBtn.waitForExistence(timeout: 5))
     try await Task.sleep(for: .milliseconds(600))
     let manualFrame = addManualBtn.frame
 
-    // Mark 3: tap Add Server Manually -> Resonance Add Server sheet.
+    // Mark 3: tap Paste Link -> Resonance Add Server sheet.
     try await markSyncPoint()
     point(CGPoint(x: manualFrame.midX, y: manualFrame.midY)).tap()
     let linkField = app.textFields["Pairing link"]

@@ -21,14 +21,16 @@
     <string name="settings_resonance_clipboard_empty">Your clipboard is empty</string>
     <string name="settings_resonance_link_problem">Enter the full codexremote://pair link printed by Codex Bridge.</string>
     <string name="settings_resonance_title">Pair with your computer</string>
-    <string name="settings_resonance_mode_label">Connection</string>
+    <string name="settings_resonance_mode_label">Pairing side</string>
     <string name="settings_resonance_mode_desktop">Desktop</string>
+    <string name="settings_resonance_mode_desktop_detail" translatable="false">Codex</string>
     <string name="settings_resonance_mode_cli">Terminal</string>
+    <string name="settings_resonance_mode_cli_detail" translatable="false">CLI</string>
     <string name="settings_resonance_desktop_step_open">Open a terminal in Codex desktop and install the **Codex Mobile** plugin</string>
     <string name="settings_resonance_desktop_step_settings">Start the LAN bridge</string>
-    <string name="settings_resonance_desktop_step_pair">In Codex, enter `$codex-mobile-pair`. The plugin starts the bridge and opens the pairing page; scan the QR code or paste the link on your phone. Same Wi-Fi and different networks are all there: OpenTunnel fixed hostname (default, stable across restarts), Cloudflare / Serveo fallback, relay, Tailscale, fixed HTTPS</string>
-    <string name="settings_resonance_cli_step_run">Run in your terminal (opens same Wi-Fi and different-network routes together)</string>
-    <string name="settings_resonance_cli_step_scan">Scan the QR code it prints, or paste the `codexremote://pair` link on your phone. The pairing page lists every cross-network option: OpenTunnel fixed hostname (default), Cloudflare / Serveo fallback, relay, Tailscale, fixed HTTPS (ngrok/frp)</string>
+    <string name="settings_resonance_desktop_step_pair">In Codex, enter `$codex-mobile-pair`. The plugin starts the bridge and opens the pairing page; scan the QR code or paste the link on your phone.</string>
+    <string name="settings_resonance_cli_step_run">Run in your terminal</string>
+    <string name="settings_resonance_cli_step_scan">Scan the QR code it prints, or paste the `codexremote://pair` link on your phone.</string>
     <string name="settings_resonance_step">%1$d, %2$s</string>
     <string name="settings_resonance_copy_command">Copy %1$s</string>
     <string name="settings_resonance_scan_code">Scan Code</string>

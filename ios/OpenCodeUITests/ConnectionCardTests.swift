@@ -117,7 +117,7 @@ final class ConnectionCardTests: SessionLabUITestCase {
     app.coordinate(withNormalizedOffset: .zero)
       .withOffset(CGVector(dx: addServer.frame.minX + 60, dy: addServer.frame.midY))
       .tap()
-    let addManual = app.buttons["Add Server Manually"]
+    let addManual = app.buttons["Paste Link"]
     XCTAssertTrue(addManual.waitForExistence(timeout: 5))
     try await waitUntilStill([addManual])
     addManual.tap()

@@ -318,13 +318,11 @@ nonisolated private struct ResonanceGlyphShape: Shape {
   }
 }
 
-/// `.seg`: the 172 × 32 track and its 84 pt thumb, in a 44 pt tap row.
-struct ResonanceSegmentedControl: View {
+/// The computer-side choice: two equal cards, each naming how pairing starts.
+struct ResonanceModeCards: View {
   private let selection: ResonanceFeature.Mode
   private let palette: ResonancePalette
   private let onSelect: (ResonanceFeature.Mode) -> Void
-
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   init(selection: ResonanceFeature.Mode, palette: ResonancePalette, onSelect: @escaping (ResonanceFeature.Mode) -> Void) {
     self.selection = selection
@@ -333,72 +331,54 @@ struct ResonanceSegmentedControl: View {
   }
 
   var body: some View {
-    ZStack(alignment: .topLeading) {
-      ZStack(alignment: .topLeading) {
-        Capsule()
-          .fill(palette.track)
-        Capsule()
-          .fill(palette.thumb)
-          .frame(width: 84, height: 28)
-          .overlay { Capsule().strokeBorder(thumbEdge, lineWidth: 0.5) }
-          .shadow(color: thumbShadow, radius: thumbShadowRadius, y: thumbShadowY)
-          .offset(x: 2 + (selection == .cli ? 84 : 0), y: 2)
-      }
-      .frame(width: 172, height: 32)
-      .offset(y: 6)
-
-      HStack(spacing: 0) {
-        half(.desktop, "Desktop")
-        half(.cli, "Terminal")
-      }
-      .padding(.leading, 2)
+    HStack(spacing: 10) {
+      card(.desktop, title: "Desktop", detail: "Codex plugin", systemImage: "desktopcomputer")
+      card(.cli, title: "Terminal", detail: "CLI command", systemImage: "terminal")
     }
-    .frame(width: 172, height: 44)
-    .animation(ResonanceTunables.thumb.animation(reduceMotion: reduceMotion), value: selection)
-    // Two choices in one group, the chosen one selected: VoiceOver reads it as
-    // a segmented control would, with each half's frame its own.
+    .frame(maxWidth: .infinity)
     .accessibilityElement(children: .contain)
     .accessibilityLabel("Where Codex runs")
   }
 
-  private func half(_ mode: ResonanceFeature.Mode, _ title: String) -> some View {
+  private func card(
+    _ mode: ResonanceFeature.Mode,
+    title: String,
+    detail: String,
+    systemImage: String
+  ) -> some View {
     let isSelected = mode == selection
     return Button {
       onSelect(mode)
     } label: {
-      Text(title)
-        .resonanceText(isSelected ? .segmentSelected : .segment)
-        .foregroundStyle(isSelected ? palette.fg : palette.fg2)
-        // The 172 pt track holds its labels up to the largest standard size.
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .frame(width: 84, height: 44)
-        .contentShape(.rect)
+      VStack(spacing: 2) {
+        Image(systemName: systemImage)
+          .font(.system(size: 18, weight: .medium))
+          .frame(height: 18)
+        Text(title)
+          .resonanceText(isSelected ? .segmentSelected : .segment)
+          .lineLimit(1)
+          .minimumScaleFactor(0.8)
+        Text(detail)
+          .resonanceText(.groupHint)
+          .lineLimit(1)
+          .minimumScaleFactor(0.8)
+      }
+      .foregroundStyle(isSelected ? palette.fg : palette.fg2)
+      .frame(maxWidth: .infinity, minHeight: 68)
+      .padding(.horizontal, 8)
+      .background(
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
+          .fill(isSelected ? palette.thumb : palette.track)
+      )
+      .overlay {
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
+          .strokeBorder(isSelected ? palette.fg.opacity(0.22) : palette.hair, lineWidth: 0.75)
+      }
+      .contentShape(.rect)
     }
     .buttonStyle(.plain)
+    .accessibilityLabel("\(title), \(detail)")
     .accessibilityAddTraits(isSelected ? .isSelected : [])
-  }
-
-  /// The palette names no appearance; its canvas does (black in the dark set,
-  /// the page's near-white in the light), so `--thumb-sh`'s two shadows pick
-  /// themselves.
-  private var isDark: Bool {
-    palette.canvas.resolve(in: EnvironmentValues()).linearRed < 0.5
-  }
-
-  private var thumbEdge: Color {
-    isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.04)
-  }
-
-  private var thumbShadow: Color {
-    Color.black.opacity(isDark ? 0.3 : 0.1)
-  }
-
-  private var thumbShadowRadius: CGFloat {
-    isDark ? 4 : 6
-  }
-
-  private var thumbShadowY: CGFloat {
-    isDark ? 1 : 2
   }
 }
 

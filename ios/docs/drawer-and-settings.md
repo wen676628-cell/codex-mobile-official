@@ -155,12 +155,12 @@ OpenCode yet? and Or run this in a terminal with Paste); the saved-server list i
   link stops once settled. `OPENCODE_LAB_FIELD_TIME=<s>` (DEBUG) renders each scene `s` seconds
   in and holds it, for stills against the design.
 - **Pages, from real state** (`AppFeature.State.resonanceScreen`): Pair with your computer
-  (Desktop or CLI steps; the CLI's `opencode pair --remote` copies), Scan Code (the live camera
+  (Desktop or CLI cards; the CLI's `opencode pair --remote` copies), Scan Code (the live camera
   behind the viewfinder; Camera Access Is Off with Open Settings and Paste Link; No Camera
   Available with Paste Link only, as on the simulator), Pairing… with Cancel, Connected to
   <name>, and a failure (Couldn’t Pair, Couldn’t Connect to <name>, Couldn’t Load Sessions) with
   Try Again, Copy Error Report and Cancel back. A failed Paste Link says why in place of the
-  scanner's hint. Add Server Manually opens the design's sheet (a pairing link or an address, and
+  scanner's hint. Paste Link opens the design's sheet (a pairing link or an address, and
   an optional name); an address that fails opens the full server form with what was typed. A
   pairing link opened from outside asks in the design's alert over a blurred page and field.
   `OPENCODE_LAB_CAMERA` (DEBUG: `denied`, `restricted` or an image path) reaches the camera
