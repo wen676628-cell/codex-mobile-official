@@ -35,8 +35,8 @@ npx -y github:wen676628-cell/codex-mobile-plugin pair --remote --tunnel
 ```
 
 The terminal and the local pairing dashboard print a QR code plus
-`codexremote://pair?...` links. On the phone, scan the QR code or open **Add
-Server Manually** and paste the link.
+`codexremote://pair?...` links. On the phone, scan the QR code or tap **Paste
+Link** and paste the link.
 
 ### All connection routes
 
@@ -96,8 +96,9 @@ For a manual connection, enter:
   connection model.
 - HTTP(S) base paths are retained, which lets the official client use a relay
   route such as `/c/<bridge-token>`.
-- Default onboarding copy explains how to start the Bridge, including the
-  same-Wi-Fi and any-network paths.
+- The first screen keeps two side-by-side cards, **Desktop** and **Terminal**.
+  They only switch the computer-side startup steps; the network routes stay
+  inside the QR code and pairing link.
 - The Android package is `dev.ayan.codexmobile`, the name is Codex Mobile, and
   the launcher/splash icon is the cloud-terminal mark supplied for this fork.
 - The iOS source accepts the same `codexremote://pair` links, preserves relay

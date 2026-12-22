@@ -7,7 +7,7 @@ import Foundation
 /// actions; it decides nothing itself.
 nonisolated struct ResonanceScreen: Equatable, Sendable {
   nonisolated enum Page: Equatable, Sendable {
-    /// Pair with your computer: Desktop or CLI steps, Scan Code, Add Server Manually.
+    /// Pair with your computer: Desktop or CLI steps, Scan Code, Paste Link.
     case onboarding
     /// The scanner: a live camera, or no camera (denied, restricted, or none).
     case scan

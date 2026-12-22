@@ -73,7 +73,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -90,7 +89,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -100,7 +98,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.max
-import kotlin.math.roundToInt
 
 /**
  * The Resonance onboarding's root: the field under every page, the page [screen] says shows, the
@@ -329,7 +326,7 @@ private fun ResonanceStatusAnnouncement(screen: ResonanceScreen) {
     )
 }
 
-/** Pair with your computer: Desktop or CLI steps, Scan Code and Add Server Manually. */
+/** Pair with your computer: Desktop or CLI cards, Scan Code and Paste Link. */
 @Composable
 private fun ResonanceOnboardingPage(
     screen: ResonanceScreen,
@@ -348,7 +345,7 @@ private fun ResonanceOnboardingPage(
                 onClick = { send(ResonanceFeature.Action.ScanTapped) },
                 symbol = SFSymbol.QrcodeViewfinder,
             )
-            ResonanceQuietButton(stringResource(R.string.settings_resonance_add_manually), palette, onClick = { send(ResonanceFeature.Action.AddManuallyTapped) })
+            ResonanceQuietButton(stringResource(R.string.settings_resonance_paste_link), palette, onClick = { send(ResonanceFeature.Action.AddManuallyTapped) })
         }
     }
     val cancel = stringResource(CoreR.string.common_cancel)
@@ -381,7 +378,7 @@ private fun ResonanceOnboardingPage(
                     onClick = { send(ResonanceFeature.Action.ScanTapped) },
                     symbol = SFSymbol.QrcodeViewfinder,
                 )
-                ResonanceQuietButton(stringResource(R.string.settings_resonance_add_manually), palette, onClick = { send(ResonanceFeature.Action.AddManuallyTapped) })
+                ResonanceQuietButton(stringResource(R.string.settings_resonance_paste_link), palette, onClick = { send(ResonanceFeature.Action.AddManuallyTapped) })
             },
         ) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -407,86 +404,95 @@ private fun ResonanceOnboardingWords(
         modifier = Modifier.semantics { heading() },
     )
     Spacer(Modifier.height(7.dp))
-    ResonanceModePicker(mode, palette, layout.reduceMotion, onSelect = { send(ResonanceFeature.Action.ModeTapped(it)) })
+    ResonanceModePicker(mode, palette, onSelect = { send(ResonanceFeature.Action.ModeTapped(it)) })
     Spacer(Modifier.height(15.dp))
     ResonanceSteps(mode, palette, layout, onCopy)
 }
 
-/** Desktop or CLI: a two-segment control whose thumb slides. */
+/** Desktop or CLI: two equal cards, each naming the computer-side way to start pairing. */
 @Composable
 private fun ResonanceModePicker(
     mode: ResonanceFeature.Mode,
     palette: ResonancePalette,
-    reduceMotion: Boolean,
     onSelect: (ResonanceFeature.Mode) -> Unit,
 ) {
-    val target = if (mode == ResonanceFeature.Mode.cli) 1f else 0f
-    val position = remember { Animatable(target) }
-    LaunchedEffect(target, reduceMotion) {
-        if (reduceMotion) position.snapTo(target) else position.animateTo(target, ResonanceTunables.thumb.spec())
-    }
     val label = stringResource(R.string.settings_resonance_mode_label)
-    val edge = if (palette.canvas.luminanceIsDark()) Color.White.copy(alpha = 0.1f) else Color.Black.copy(alpha = 0.08f)
     val options = listOf(
-        ResonanceFeature.Mode.desktop to stringResource(R.string.settings_resonance_mode_desktop),
-        ResonanceFeature.Mode.cli to stringResource(R.string.settings_resonance_mode_cli),
+        ResonanceModeOption(
+            mode = ResonanceFeature.Mode.desktop,
+            title = stringResource(R.string.settings_resonance_mode_desktop),
+            detail = stringResource(R.string.settings_resonance_mode_desktop_detail),
+            symbol = SFSymbol.Desktopcomputer,
+        ),
+        ResonanceModeOption(
+            mode = ResonanceFeature.Mode.cli,
+            title = stringResource(R.string.settings_resonance_mode_cli),
+            detail = stringResource(R.string.settings_resonance_mode_cli_detail),
+            symbol = SFSymbol.Terminal,
+        ),
     )
-    Layout(
-        modifier = Modifier.semantics { contentDescription = label }.selectableGroup(),
-        content = {
-            Box(Modifier.background(palette.track, OpenCodeShape.control))
-            Box(Modifier.background(palette.thumb, OpenCodeShape.control).border(1.dp, edge, OpenCodeShape.control))
-            for ((option, text) in options) {
-                val selected = option == mode
-                Box(
-                    Modifier
-                        .selectable(
-                            selected = selected,
-                            onClick = { if (!selected) onSelect(option) },
-                            role = Role.RadioButton,
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text,
-                        style = ResonanceText.segment,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                        color = if (selected) palette.fg else palette.fg2,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 14.dp),
+    Row(
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = label }.selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        options.forEach { option ->
+            val selected = option.mode == mode
+            Column(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = 68.dp)
+                    .selectable(
+                        selected = selected,
+                        onClick = { if (!selected) onSelect(option.mode) },
+                        role = Role.RadioButton,
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
                     )
-                }
+                    .background(if (selected) palette.thumb else palette.track, OpenCodeShape.card)
+                    .border(
+                        1.dp,
+                        if (selected) palette.fg.copy(alpha = 0.22f) else palette.hair,
+                        OpenCodeShape.card,
+                    )
+                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                OpenCodeIcon(
+                    option.symbol,
+                    contentDescription = null,
+                    size = 18.dp,
+                    tint = if (selected) palette.fg else palette.fg2,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    option.title,
+                    style = ResonanceText.segment,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    color = if (selected) palette.fg else palette.fg2,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    option.detail,
+                    style = ResonanceText.groupHint,
+                    color = if (selected) palette.fg2 else palette.fg3,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-        },
-    ) { measurables, constraints ->
-        val inset = 2.dp.roundToPx()
-        val maxHalf = ((constraints.maxWidth - 2 * inset) / 2).coerceAtLeast(0)
-        var textWidth = 0
-        for (i in 2..3) textWidth = max(textWidth, measurables[i].maxIntrinsicWidth(Constraints.Infinity))
-        val half = max(84.dp.roundToPx(), textWidth + 4.dp.roundToPx()).coerceAtMost(maxHalf)
-        var textHeight = 0
-        for (i in 2..3) textHeight = max(textHeight, measurables[i].minIntrinsicHeight(half))
-        val thumbHeight = max(28.dp.roundToPx(), textHeight + 8.dp.roundToPx())
-        val trackWidth = 2 * half + 2 * inset
-        val trackHeight = thumbHeight + 2 * inset
-        val height = max(48.dp.roundToPx(), trackHeight)
-        val track = measurables[0].measure(Constraints.fixed(trackWidth, trackHeight))
-        val thumb = measurables[1].measure(Constraints.fixed(half, thumbHeight))
-        val first = measurables[2].measure(Constraints.fixed(half, height))
-        val second = measurables[3].measure(Constraints.fixed(half, height))
-        layout(trackWidth, height) {
-            val trackY = (height - trackHeight) / 2
-            track.place(0, trackY)
-            thumb.place(inset + (position.value * half).roundToInt(), trackY + inset)
-            first.place(inset, 0)
-            second.place(inset + half, 0)
         }
     }
 }
 
-private fun Color.luminanceIsDark(): Boolean = (red * 0.2126f + green * 0.7152f + blue * 0.0722f) < 0.5f
+private data class ResonanceModeOption(
+    val mode: ResonanceFeature.Mode,
+    val title: String,
+    val detail: String,
+    val symbol: SFSymbol,
+)
 
 /** Both lists stay laid out, so the block keeps the taller one's height while they cross. */
 @Composable
